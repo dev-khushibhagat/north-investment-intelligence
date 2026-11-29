@@ -1680,6 +1680,7 @@ const M = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
 /* Facts the answer engine and the "What's changed" card draw on. All fictional. */
 const PORTFOLIO_AS_OF = new Date(2026, 10, 1); // Nov 2026
 const MONTHLY_INVESTING = 45000;
+const ASSUMED_RETURN = 0.08; // yearly growth assumed in projections, not a promise
 const INFLATION_RATE = 0.06; // assumption used for "in today's money" answers
 const STATIC_STATS = { xirr: '14.2%', monthly: '₹45,000' };
 
@@ -1689,7 +1690,7 @@ const GOAL_PLAN = {
   Travel: { monthly: 20000, monthsAtPace: 4, needed: 20000, baseRemaining: 0.8, deadline: 'Mar 2027' },
   Emergency: { monthly: 13700, monthsAtPace: 13, needed: 13846, baseRemaining: 1.8, deadline: 'Dec 2027' },
   Home: { monthly: 11300, monthsAtPace: 50, needed: 18200, baseRemaining: 18.2, deadline: 'Jul 2029' },
-  Retirement: { monthly: 0, monthsAtPace: 0, needed: 0, baseRemaining: 94.1, deadline: '2056' },
+  Retirement: { monthly: 0, monthsAtPace: 0, needed: 0, baseRemaining: 94.1, deadline: '2056', years: 29 },
 };
 
 const SHARE_HISTORY = {
@@ -2116,9 +2117,9 @@ const ANS = {
   },
   ret: {
     q: 'Is my retirement goal on track?',
-    a: 'Early, not behind.',
-    fact: 'You have ₹5.9L toward ₹1Cr with about 29 years for it to grow.',
-    nx: 'A missed month barely registers here.',
+    a: 'Not at this pace: nothing new goes in each month right now.',
+    fact: 'The ₹5.9L alone grows to about ₹60L by 2056 at 8% a year, short of ₹1Cr.',
+    nx: 'About ₹3,000 a month would close it, and Travel frees up ₹20,000 in March.',
     why: [
       ['Current', '₹5.9L'],
       ['Target', '₹1Cr'],
@@ -2410,28 +2411,75 @@ function newMoneyAnswer(q, A) {
   };
 }
 
+// Retirement: what the monthly saving grows to by the target year, and the step-up needed to reach the target.
+function retirementProjection(gi, extra) {
+  const plan = GOAL_PLAN.Retirement,
+    n = plan.years * 12,
+    r = ASSUMED_RETURN / 12,
+    growth = Math.pow(1 + r, n),
+    annuity = (growth - 1) / r;
+  const monthly = plan.monthly + (extra || 0),
+    target = GT[gi] * 1e5,
+    fv = GC[gi] * 1e5 * growth + monthly * annuity;
+  const fv10 =
+    GC[gi] * 1e5 * Math.pow(1 + 0.1 / 12, n) + monthly * ((Math.pow(1 + 0.1 / 12, n) - 1) / (0.1 / 12));
+  return {
+    monthly,
+    target,
+    fv,
+    fv10,
+    gap: Math.max(target - fv, 0),
+    stepUp: Math.max(target - fv, 0) / annuity,
+    years: plan.years,
+  };
+}
+
+function retirementAnswer(q, gi, extra) {
+  const p = retirementProjection(gi, extra),
+    now = GOAL_PLAN.Retirement.monthly,
+    pct = GL[gi][3],
+    onTrack = p.gap <= 0;
+  const pace = p.monthly ? `${fmt(p.monthly)} a month` : 'nothing new each month';
+  return {
+    q,
+    intent: 'goalstatus',
+    sec: 'My Goals',
+    ctx: { gi },
+    a: extra
+      ? `Adding ${fmt(extra)} a month grows Retirement to about ${fmtL(p.fv)} by 2056${onTrack ? ', enough for the target.' : `, still short of ${fmtL(p.target)}.`}`
+      : onTrack
+        ? `On track: at ${pace} it reaches about ${fmtL(p.fv)} by 2056.`
+        : `Not at this pace: with ${pace} it reaches about ${fmtL(p.fv)} by 2056, short of ${fmtL(p.target)}.`,
+    fact: extra
+      ? onTrack
+        ? `At ${ASSUMED_RETURN * 100}% a year growth.`
+        : `You'd need about ${fmtR(p.stepUp)} a month more to close the gap. Assumes ${ASSUMED_RETURN * 100}% a year.`
+      : onTrack
+        ? `Assumes ${ASSUMED_RETURN * 100}% a year growth.`
+        : `You'd need about ${fmtR(p.stepUp)} a month${now ? ' more' : ''} to reach ${fmtL(p.target)}. Assumes ${ASSUMED_RETURN * 100}% a year.`,
+    nx: now
+      ? 'Step-ups made early count for the most.'
+      : 'When Travel finishes in March, its ₹20,000 a month frees up, more than enough to cover this.',
+    why: [
+      ['Saved so far', fmtL(GC[gi] * 1e5) + ' · ' + pct + '%'],
+      ['Target', fmtL(p.target) + ' by 2056'],
+      ['You add now', p.monthly ? fmt(p.monthly) + '/month' : '₹0/month'],
+      [`Grows to at ${ASSUMED_RETURN * 100}% a year`, fmtL(p.fv)],
+      ['Grows to at 10% a year', fmtL(p.fv10)],
+      ['Gap at this pace', p.gap ? fmtL(p.gap) : 'none'],
+      ['Monthly step-up needed', p.stepUp ? fmtR(p.stepUp) : 'none'],
+    ],
+    vis: ['progress', { goals: [gi] }],
+    r: ['go1', 'hm', 'ret'],
+    hi: ['#g' + gi],
+  };
+}
+
 function goalStatusAnswer(q, gi) {
   const { g, plan, remaining, pct, months } = goalSnapshot(gi),
     name = g[0];
   const funded = `${fmtL(GC[gi] * 1e5)} of ${fmtL(GT[gi] * 1e5)}`;
-  if (name == 'Retirement')
-    return {
-      q,
-      intent: 'goalstatus',
-      sec: 'My Goals',
-      ctx: { gi },
-      a: "Early, not behind: you're " + pct + '% of the way there.',
-      fact: `${funded}, with about 29 years to grow.`,
-      nx: 'Starting early and staying put matters more than the monthly amount.',
-      why: [
-        ['Saved so far', fmtL(GC[gi] * 1e5)],
-        ['Target', fmtL(GT[gi] * 1e5)],
-        ['Target year', '2056'],
-      ],
-      vis: ['progress', { goals: [gi] }],
-      r: ['ret', 'go1', 'hm'],
-      hi: ['#g' + gi],
-    };
+  if (name == 'Retirement') return retirementAnswer(q, gi);
   const onTrack = plan.monthly >= plan.needed * 0.98,
     finish = monthLabel(months),
     tight = finish == plan.deadline;
@@ -2465,7 +2513,11 @@ function goalStatusAnswer(q, gi) {
 function goalWhatIfAnswer(q, gi, s, A) {
   const { g, plan, months } = goalSnapshot(gi),
     name = g[0];
-  if (name == 'Retirement' || !plan.monthly) return null;
+  if (name == 'Retirement') {
+    const skipWords = /skip|miss|pause|stop|delay/.test(s);
+    return skipWords ? null : retirementAnswer(q, gi, A.filter((x) => x >= 500 && x <= 5e5)[0] || 0);
+  }
+  if (!plan.monthly) return null;
   const skip = /skip|miss|pause|stop|delay/.test(s),
     n = (/(\d+)\s?months?/.exec(s) || [])[1];
   if (skip) {
