@@ -25,7 +25,7 @@ textarea{min-height:96px;resize:vertical}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin:0;padding:9px 18px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 40px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 .top b{font-size:17px;letter-spacing:-.01em}.top span{color:var(--mut);margin-left:10px;font-size:13px}
-#dash{transition:padding .45s cubic-bezier(.2,.8,.2,1)}#dash.open{padding-right:480px}
+#dash{transition:padding .45s cubic-bezier(.2,.8,.2,1)}#dash.svo{padding-left:360px}#dash.svc{padding-left:56px}#dash.open{padding-right:480px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;max-width:1360px;margin:0 auto;padding:32px 40px 80px}
 .card{background:var(--card);border-radius:22px;padding:26px;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s,outline-color .4s;outline:2px solid transparent;outline-offset:2px;position:relative}
 .card:hover{transform:translateY(-2px)}.card.hl{outline-color:var(--acc)}
@@ -89,6 +89,17 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 .f1{min-height:166px}.f2{position:absolute;inset:0;transform:rotateY(180deg)}.f2 strong{margin-bottom:8px}
 .gr{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:5px 0;border-top:1px solid var(--line)}.gr b{font-weight:600;white-space:nowrap}
 .ch{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;transition:box-shadow .3s}.ch strong{display:block;font-size:14px}.ch p{margin:2px 0 4px;font-size:13px}.ch em{font-style:normal;font-size:12.5px;color:var(--acc);font-weight:500}.ch.hot{box-shadow:0 0 0 2px var(--acc)}
+
+#svp{position:fixed;left:0;top:0;bottom:0;width:360px;background:var(--bg);border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(20,22,30,.06);z-index:15;display:flex;flex-direction:column;transition:width .45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#svp.col{width:56px;cursor:pointer}#svp .in{width:360px;display:flex;flex-direction:column;height:100%}#svp.col .in{display:none}
+#svp .rail{display:none;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:14px}#svp.col .rail{display:flex}
+#svp .rail span{writing-mode:vertical-rl;font-weight:600;font-size:13px}#svp .rail i{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:rp 1.8s ease-in-out infinite}@keyframes rp{50%{transform:scale(1.7);opacity:.4}}
+#svp .hd{padding:22px 24px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#svp .hd h2{font-size:19px;letter-spacing:-.02em}#svp .hd p{font-size:13px;margin:4px 0 0}
+#svp .hd button{border:0;background:var(--card);color:var(--ink);width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+#svp .body{flex:1;overflow:auto;padding:0 24px 12px}#svp textarea{min-height:72px;font-size:14px}#svp label.f{margin-top:20px;line-height:1.4}
+#svp .ft{padding:14px 24px 20px;border-top:1px solid var(--line)}#svp .ft .btn{margin:0;width:100%}#svp .pg{font-size:12px;color:var(--mut);margin-bottom:8px}
+.sc2{display:grid;gap:6px;margin-top:8px}.sc2 button{font:inherit;font-size:13px;display:flex;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;transition:all .2s}.sc2 button b{color:var(--mut);width:12px}.sc2 button:hover{border-color:var(--acc)}.sc2 button.on{background:var(--acc);border-color:var(--acc);color:#fff}.sc2 button.on b{color:#fff}
+@media(max-width:1100px){#dash.svo{padding-left:56px}}
 </style></head><body>
 
 <section id="s1" class="screen"><div class="wrap">
@@ -112,7 +123,7 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 </div></section>
 
 <section id="s3" class="screen"><div id="dash">
-<div class="top"><div><b>My workspace</b><span>Fictional data</span></div><button class="btn ghost" id="fin">Finish Exploring</button></div>
+<div class="top"><div><b>My workspace</b><span>Fictional data</span></div><button class="btn" id="fin" style="margin:0;padding:10px 20px">Give feedback</button></div>
 <div class="grid">
 <div class="card c12" data-sec="Portfolio Overview"><h2>Portfolio Overview</h2>
 <div class="stats">
@@ -143,7 +154,7 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 <div class="bubs" data-b="pf1,pf2"></div></div>
 </div></div>
 <aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Close">✕</button><div id="dc"></div></aside>
-<div id="modal"><div class="box" id="fb"></div></div>
+<aside id="svp" aria-label="Feedback"></aside>
 </section>
 
 <section id="s4" class="screen"><div class="wrap" style="padding-top:160px"><h1>Thank you.</h1><p class="lead">Your responses are recorded. You can close this tab.</p></div></section>
@@ -211,7 +222,7 @@ const pts=V.map((v,i)=>[30+i*50,170-(v-13.5)*30]);
 $('#line').innerHTML=`<rect id="pw" x="0" y="0" width="0" height="182" rx="8" fill="var(--acc)" opacity="0"/><path class="a" d="M${pts.map(p=>p.join(',')).join('L')}L580,180L30,180Z"/><path class="l" d="M${pts.map(p=>p.join(',')).join('L')}"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${M[i]}: ₹${V[i]}L</title></circle><text x="${p[0]}" y="196" text-anchor="middle">${M[i]}</text>`).join('');
 
 // ---- Bubbles
-$$('.bubs').forEach(w=>w.dataset.b.split(',').forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.tabIndex=0;b.innerHTML='💭 <span>'+ANS[k].q+'</span>';b.onclick=()=>editBub(b);b.onkeydown=e=>{if(e.key=='Enter'&&!b.classList.contains('ed'))editBub(b)};w.appendChild(b)}));
+$$('.bubs').forEach(w=>w.dataset.b.split(',').forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.tabIndex=0;b.innerHTML='💭 <span>'+ANS[k].q+'</span>';b.onclick=()=>editBub(b);b.onkeydown=e=>{if(e.target==b&&e.key=='Enter'&&!b.classList.contains('ed'))editBub(b)};w.appendChild(b)}));
 function editBub(b){if(b.classList.contains('ed'))return;const k=b.dataset.k,sec=SEC[k];
  if(!firstBub){firstBub=true;track('First Bubble Click',sec,{o:k,m:{ms:Date.now()-dashT}})}
  track('Bubble Clicked',sec,{o:k});track('Section Interacted',sec);
@@ -220,7 +231,7 @@ function editBub(b){if(b.classList.contains('ed'))return;const k=b.dataset.k,sec
  i.oninput=()=>{if(!edited){edited=true;track('Bubble Edited',sec,{o:k,e:i.value})}};
  const send=()=>{const q=i.value.trim();if(!q)return;const ch=q!==ANS[k].q;track('Question Submitted',sec,{o:k,e:q,m:{edited:ch,length:q.length}});
   b.classList.remove('ed');b.innerHTML='💭 <span>'+ANS[k].q+'</span>';b.classList.add('pop');setTimeout(()=>openAns(k,ch?q:null,sec),280)};
- i.onkeydown=e=>{if(e.key=='Enter')send();if(e.key=='Escape'){b.classList.remove('ed');b.innerHTML='💭 <span>'+ANS[k].q+'</span>'}};
+ i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')send();if(e.key=='Escape'){b.classList.remove('ed');b.innerHTML='💭 <span>'+ANS[k].q+'</span>'}};
  b.querySelector('button').onclick=send}
 function readDone(){if(drawerT){track('Answer Read','',{m:{ms:Date.now()-drawerT}});drawerT=0}}
 function segs(h){let o=0;return AL.map((a,i)=>{const l=a[1]*3.77,s=`<circle class="${i==h?'pulse':''}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="${i==h?26:16}" opacity="${i==h?1:.18}" stroke-dasharray="${l-2} 400" stroke-dashoffset="${-o}" transform="rotate(-90 80 80)"/>`;o+=l;return s}).join('')}
@@ -241,13 +252,13 @@ function openAns(k,custom,sec,rel){readDone();const a=ANS[k],d=$('#drawer');
  `<small>Keep thinking</small><div class="chips">${a.r.map(r=>`<button class="chip" data-r="${r}">${ANS[r].q}</button>`).join('')}</div>`];
  $('#dc').innerHTML=`<small>${custom?'Your question':'Question'}</small><h3>${custom||a.q}</h3>`+L.map((h,i)=>`<div class="lay" style="animation-delay:${i*.12}s">${h}</div>`).join('');
  $$('.chip').forEach(c=>c.onclick=()=>{track('Related Question Clicked',SEC[c.dataset.r]||'Related',{o:c.dataset.r,m:{label:ANS[c.dataset.r].q}});openAns(c.dataset.r,null,SEC[c.dataset.r]||sec,1)});
- if(!d.classList.contains('on')){d.classList.add('on');$('#dash').classList.add('open');track('Drawer Opened',sec,{o:k})}
+ if(!d.classList.contains('on')){d.classList.add('on');$('#dash').classList.add('open');if(svOpen){svWas=true;svOpen=false;layout()}track('Drawer Opened',sec,{o:k})}
  drawerT=Date.now();const cs=SEC[k]||sec;$$('.card').forEach(c=>c.classList.toggle('hl',c.dataset.sec==cs));
  clearHi();(a.hi||[]).forEach(s=>{$$(s).forEach(e=>e.classList.add('hot'));if(s[1]=='s')$('#donut').classList.add('dim')});
  if(a.per){const w=$('#pw');w.setAttribute('x',20+a.per[0]*50);w.setAttribute('width',(a.per[1]-a.per[0])*50+20);w.setAttribute('opacity',.12)}
  const tg=$$('.card').find(c=>c.dataset.sec==cs);if(tg){const r=tg.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)tg.scrollIntoView({behavior:'smooth',block:'center'})}
  if(!firstInt){firstInt=true;track('Time To First Interaction','',{m:{ms:Date.now()-dashT}})}}
-function closeDrawer(){if(!$('#drawer').classList.contains('on'))return;readDone();$('#drawer').classList.remove('on');$('#dash').classList.remove('open');$$('.card').forEach(c=>c.classList.remove('hl'));clearHi();track('Drawer Closed')}
+function closeDrawer(){if(!$('#drawer').classList.contains('on'))return;readDone();$('#drawer').classList.remove('on');$('#dash').classList.remove('open');if(svWas){svWas=false;svOpen=true;layout()}$$('.card').forEach(c=>c.classList.remove('hl'));clearHi();track('Drawer Closed')}
 $('#dx').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.target.closest('.bub'))closeDrawer()});
 
 // ---- Flow
@@ -261,23 +272,27 @@ document.addEventListener('visibilitychange',()=>track(document.hidden?'Page Hid
 addEventListener('pagehide',()=>{if(S&&!ended){track('Browser Closed');endSession(false)}});
 
 // ---- Feedback
-let rate=0,nat=0;
-$('#fin').onclick=()=>{closeDrawer();track('Finish Clicked');track('Feedback Started');
- const T=(id,q,h='')=>`<label class="f">${q}${h?`<span class="sub" style="display:block;font-weight:400">${h}</span>`:''}<textarea id="${id}"></textarea></label>`;
- const SC=(id,q,L)=>`<label class="f">${q}</label><div class="scale" id="${id}">${L.map((t,i)=>`<button type="button" data-v="${i+1}"><b>${i+1}</b>${t}</button>`).join('')}</div>`;
- $('#fb').innerHTML=`<h2 style="font-size:24px;letter-spacing:-.02em">Before you go</h2><p>A few quick questions.</p>
- ${T('f1','In your own words, what do you think this product is trying to help you do?','Don’t mention product names or AI.')}
- ${T('f2','Was there any moment where you weren’t sure what to do next?')}
- ${T('f3','Was there something you wanted to know about the portfolio but couldn’t ask or couldn’t find?')}
- ${SC('sc4','Imagine this worked with your own portfolio. How likely would you be to use it before making an investment decision?',['Definitely wouldn’t','Probably wouldn’t','Not sure','Probably would','Definitely would'])}
- ${T('f5','What is the biggest reason for your answer?')}
- ${SC('sc6','Did interacting through questions feel more natural than looking through charts and numbers alone? (optional)',['Much less natural','Slightly less natural','About the same','Slightly more natural','Much more natural'])}
- <button class="btn" id="sub" disabled>Submit feedback</button>`;
- $('#modal').classList.add('on');
- const bind=(id,cb)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{cb(+b.dataset.v);$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x==b))});
- bind('sc4',v=>{rate=v;$('#sub').disabled=false});bind('sc6',v=>{nat=v});
- $('#sub').onclick=()=>{save('feedback',{participantId:P.participantId,rating:rate,thoughts:$('#f1').value,confusing:$('#f2').value,missing:$('#f3').value,reason:$('#f5').value,naturalness:nat||null,submittedAt:Date.now()},'participantId');
-  track('Feedback Submitted',' ',{m:{rating:rate,naturalness:nat||null}});endSession(true);$('#modal').classList.remove('on');show(4)}};
+let rate=0,nat=0,svStarted=false,svWas=false,svOpen=innerWidth>=1100,svT;
+const SVN=[['f1','In your own words, what do you think this product is trying to help you do?','Don’t mention product names or AI.'],['f2','Was there any moment where you weren’t sure what to do next?'],['f3','Was there something you wanted to know about the portfolio but couldn’t ask or couldn’t find?']];
+const L4=['Definitely wouldn’t','Probably wouldn’t','Not sure','Probably would','Definitely would'],L6=['Much less natural','Slightly less natural','About the same','Slightly more natural','Much more natural'];
+const sc=(id,q,L)=>`<label class="f">${q}</label><div class="sc2" id="${id}">${L.map((x,i)=>`<button type="button" data-v="${i+1}"><b>${i+1}</b>${x}</button>`).join('')}</div>`;
+const tx=(id,q,h)=>`<label class="f">${q}${h?`<span class="sub" style="display:block;font-weight:400">${h}</span>`:''}<textarea id="${id}"></textarea></label>`;
+$('#svp').innerHTML=`<div class="rail"><i></i><span>Share your feedback</span></div><div class="in"><div class="hd"><div><h2>Your thoughts</h2><p>Answer as you go. The workspace stays fully visible.</p></div><button id="svx" aria-label="Collapse feedback">‹</button></div>
+<div class="body">${tx('f1',SVN[0][1],SVN[0][2])}${tx('f2',SVN[1][1])}${tx('f3',SVN[2][1])}${sc('sc4','Imagine this worked with your own portfolio. How likely would you be to use it before making an investment decision?',L4)}${tx('f5','What is the biggest reason for your answer?')}${sc('sc6','Did interacting through questions feel more natural than looking through charts and numbers alone? (optional)',L6)}</div>
+<div class="ft"><div class="pg" id="pg"></div><button class="btn" id="sub" disabled>Submit feedback</button></div></div>`;
+function layout(){$('#svp').classList.toggle('col',!svOpen);$('#dash').classList.toggle('svo',svOpen);$('#dash').classList.toggle('svc',!svOpen)}
+function setSv(o,why){svOpen=o;svWas=false;layout();track(o?'Feedback Panel Opened':'Feedback Panel Collapsed','',{m:{via:why}})}
+function prog(){const n=['f1','f2','f3','f5'].filter(k=>$('#'+k).value.trim()).length+(rate?1:0);$('#pg').textContent=n+' of 5 answered'+(rate?'':' · question 4 is required');$('#sub').disabled=!rate}
+function draft(final){const d={participantId:P.participantId,rating:rate||null,thoughts:$('#f1').value,confusing:$('#f2').value,missing:$('#f3').value,reason:$('#f5').value,naturalness:nat||null,updatedAt:Date.now()};if(final){d.submittedAt=Date.now();d.final=true}save('feedback',d,'participantId')}
+function touch(){if(!svStarted){svStarted=true;track('Feedback Started')}clearTimeout(svT);svT=setTimeout(()=>draft(false),800);prog()}
+['f1','f2','f3','f5'].forEach(k=>$('#'+k).addEventListener('input',touch));
+const bind=(id,cb)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{cb(+b.dataset.v);$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x==b));touch()});
+bind('sc4',v=>rate=v);bind('sc6',v=>nat=v);
+$('#svx').onclick=e=>{e.stopPropagation();setSv(false,'button')};
+$('#svp').addEventListener('click',()=>{if(!svOpen)setSv(true,'rail')});
+$('#fin').onclick=()=>{if(!svOpen)setSv(true,'topbar');else{$('#svp .body').scrollTo({top:0,behavior:'smooth'})}};
+$('#sub').onclick=()=>{if(!rate)return;track('Finish Clicked');draft(true);track('Feedback Submitted',' ',{m:{rating:rate,naturalness:nat||null}});endSession(true);show(4)};
+prog();layout();
 
 // ---- Researcher metrics: open this page with #admin
 function admin(){show(5);const E=LS('events'),Ss=LS('sessions'),Pt=LS('participants'),F=LS('feedback');
@@ -288,7 +303,7 @@ function admin(){show(5);const E=LS('events'),Ss=LS('sessions'),Pt=LS('participa
  const M=[['Participants',Pt.length],['Completion rate',Ss.length?Math.round(100*Ss.filter(s=>s.completed).length/Ss.length)+'%':'–'],['Avg session duration',f(avg(Ss.filter(s=>s.duration).map(s=>s.duration)))],['Drop-off screen',t(top(drops))],
  ['Dashboard load → first bubble click',f(avg(firsts))],['Bubbles clicked',bc.length],['Bubbles edited',by('Bubble Edited').length],['% who edit before submitting',subS.size?Math.round(100*edS.size/subS.size)+'%':'–'],
  ['Avg question length',Math.round(avg(sub.map(e=>(e.editedQuestion||'').length)))+' chars'],['Most edited bubble',t(top(cnt(by('Bubble Edited').map(e=>e.originalBubble))))],['Most clicked section',t(top(cnt(bc.map(e=>e.section))))],
- ['Most clicked related question',t(top(cnt(by('Related Question Clicked').map(e=>e.metadata.label))))],['Avg time reading answers',f(avg(by('Answer Read').map(e=>e.metadata.ms)))],['Avg likelihood to use (1–5)',avg(F.map(x=>x.rating)).toFixed(1)],['Avg “more natural” (1–5)',(F.filter(x=>x.naturalness).length?avg(F.filter(x=>x.naturalness).map(x=>x.naturalness)).toFixed(1):'–')]];
+ ['Most clicked related question',t(top(cnt(by('Related Question Clicked').map(e=>e.metadata.label))))],['Avg time reading answers',f(avg(by('Answer Read').map(e=>e.metadata.ms)))],['Avg likelihood to use (1–5)',avg(F.filter(x=>x.rating).map(x=>x.rating)).toFixed(1)],['Avg “more natural” (1–5)',(F.filter(x=>x.naturalness).length?avg(F.filter(x=>x.naturalness).map(x=>x.naturalness)).toFixed(1):'–')]];
  $('#adm').innerHTML='<h1>Research metrics</h1><p>Computed from locally stored events in this browser. With Firebase configured, the same data is written to Firestore.</p><div class="g">'+M.map(m=>`<div class="card"><small class="sub">${m[0]}</small><b>${m[1]}</b></div>`).join('')+'</div>'}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const csv=(rows,cols)=>[cols.join(',')].concat(rows.map(r=>cols.map(c=>{let v=r[c];if(v&&typeof v=='object')v=JSON.stringify(v);v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))).join('\n');
