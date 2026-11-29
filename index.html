@@ -84,10 +84,10 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 
 .leg{min-height:170px}.hh b{display:block;font-size:16px}.hh span{float:none;color:var(--mut);font-size:12px}
 .hr{margin-top:9px;font-size:12.5px}.hr .tp{display:flex;justify-content:space-between;gap:8px}.hr .tp span{float:none;color:var(--ink)}.hr .tp b{font-weight:600;white-space:nowrap}.hr .bar{height:4px;margin:4px 0 0}
-.goal{background:none;padding:0;perspective:900px;border-radius:16px}.fi{position:relative;min-height:166px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.goal:hover .fi,.goal:focus .fi{transform:rotateY(180deg)}.f1,.f2{background:var(--bg);border-radius:16px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.f1{min-height:166px}.f2{position:absolute;inset:0;transform:rotateY(180deg)}.f2 strong{margin-bottom:8px}
-.gr{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:5px 0;border-top:1px solid var(--line)}.gr b{font-weight:600;white-space:nowrap}
+.goal{background:none;padding:0;perspective:900px;border-radius:16px}.fi{position:relative;min-height:206px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.goal:hover .fi,.goal:focus-visible .fi,.goal.held .fi{transform:rotateY(180deg)}.f1,.f2{background:var(--bg);border-radius:16px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f1{min-height:206px}.f2{position:absolute;inset:0;transform:rotateY(180deg);padding:12px 14px}.f2 strong{margin-bottom:4px;font-size:12px}
+.gr{display:flex;flex-direction:column;gap:0;font-size:10.5px;line-height:1.25;padding:3px 0;border-top:1px solid var(--line)}.gr b{font-weight:600;white-space:nowrap}
 .ch{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;transition:box-shadow .3s}.ch strong{display:block;font-size:14px}.ch p{margin:2px 0 4px;font-size:13px}.ch em{font-style:normal;font-size:12.5px;color:var(--acc);font-weight:500}.ch.hot{box-shadow:0 0 0 2px var(--acc)}
 
 #svp{position:fixed;left:0;top:0;bottom:0;width:360px;background:var(--bg);border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(20,22,30,.06);z-index:15;display:flex;flex-direction:column;transition:width .45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -103,6 +103,15 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 
 .bub.arrive{animation:arrive .8s cubic-bezier(.2,.8,.2,1),fl 5s ease-in-out .8s infinite}.bub.nudge{animation:nudge 1s ease,fl 5s ease-in-out 1s infinite}
 @keyframes arrive{from{opacity:0;transform:translateY(12px) scale(.9)}55%{box-shadow:0 0 0 7px rgba(47,91,234,.2)}}@keyframes nudge{35%{transform:scale(1.06);box-shadow:0 0 0 7px rgba(47,91,234,.2)}}
+
+.seg{cursor:pointer}.leg .lr{cursor:pointer}.hh{position:relative;padding-right:30px}.hh .un{position:absolute;right:0;top:0;border:0;background:var(--bg);color:var(--ink);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.hh .hint{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
+.goal{cursor:pointer}.flash{animation:flash 1.8s ease}@keyframes flash{0%{box-shadow:0 0 0 0 rgba(47,91,234,.55)}100%{box-shadow:0 0 0 16px rgba(47,91,234,0)}}
+.ub{position:sticky;top:96px;z-index:5;margin:12px 40px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--acc);border-radius:16px;padding:12px 16px;box-shadow:var(--sh);font-size:14px;animation:fade .4s}.ub[hidden]{display:none}.ub b{font-weight:600}.ub .bt{display:flex;gap:8px;flex:none}
+.sb{font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.sb.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.cbw{position:sticky;bottom:18px;z-index:6;max-width:760px;margin:0 auto;padding:0 24px}.cb{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 36px rgba(20,22,30,.14);padding:7px 7px 7px 22px}
+.cb input{border:0;margin:0;padding:9px 0;box-shadow:none;background:transparent;flex:1;font-size:14px}.cb button{border:0;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px;background:var(--card);color:var(--ink);flex:none}.cb #cbs{background:var(--acc);color:#fff}.cb #mic.on{background:var(--bad);animation:rp 1.2s ease-in-out infinite}
+.cbm{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px 16px;margin-bottom:10px;font-size:14px;animation:fade .3s}.cbm[hidden]{display:none}.cbm .chips{display:flex;flex-wrap:wrap;gap:8px}
+.acts{display:grid;gap:8px;margin-top:12px}.act{font:inherit;font-size:14px;text-align:left;background:var(--bg);color:var(--acc);border:1px solid var(--acc);border-radius:14px;padding:11px 14px;cursor:pointer;font-weight:500;transition:all .2s}.act:hover{background:var(--acc);color:#fff}
 </style></head><body>
 
 <section id="s1" class="screen"><div class="wrap">
@@ -127,12 +136,13 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 
 <section id="s3" class="screen"><div id="dash">
 <div class="top"><div><b>My workspace</b><span>Fictional data</span></div><button class="btn" id="fin" style="margin:0;padding:10px 20px">Give feedback</button></div>
+<div id="ub" class="ub" hidden></div>
 <div class="grid">
 <div class="card c12" data-sec="Portfolio Overview"><h2>Portfolio Overview</h2>
 <div class="stats">
-<div class="stat"><small>Current value</small><strong>₹18,64,200</strong></div>
-<div class="stat"><small>Invested amount</small><strong>₹14,92,000</strong></div>
-<div class="stat"><small>Overall gain</small><strong class="g">+₹3,72,200 · 24.9%</strong></div>
+<div class="stat"><small>Current value</small><strong id="st-cur">₹18,64,200</strong></div>
+<div class="stat"><small>Invested amount</small><strong id="st-inv">₹14,92,000</strong></div>
+<div class="stat"><small>Overall gain</small><strong class="g" id="st-gain">+₹3,72,200 · 24.9%</strong></div>
 <div class="stat"><small>XIRR</small><strong>14.2%</strong></div>
 <div class="stat"><small>Monthly investment</small><strong>₹45,000</strong></div></div>
 <div class="bubs" data-b="ov1,ov2"></div></div>
@@ -155,7 +165,8 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 <div class="card c7" data-sec="Portfolio Journey"><h2>Portfolio Journey</h2><div class="sub">Portfolio value, last 12 months (₹ lakh)</div>
 <svg id="line" class="line" viewBox="0 0 600 200" width="100%"></svg>
 <div class="bubs" data-b="pf1,pf2"></div></div>
-</div></div>
+</div>
+<div class="cbw"><div id="cbm" class="cbm" hidden></div><div class="cb"><input id="cbi" autocomplete="off" aria-label="Tell me what you did today" placeholder="Tell me what you did today, e.g. “I put ₹20,000 into my Home fund”"><button id="mic" aria-label="Speak" title="Speak">🎤</button><button id="cbs" aria-label="Send">➤</button></div></div></div>
 <aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Close">✕</button><div id="dc"></div></aside>
 <aside id="svp" aria-label="Feedback"></aside>
 </section>
@@ -210,6 +221,29 @@ trv:{q:"Will I reach my Travel goal on time?",a:"Yes, at your current pace. Trav
 emg:{q:"Is my emergency fund on track?",a:"Yes. Emergency is 70% funded (₹4.2L of ₹6L). At ₹15,000 a month it completes in about 12 months, a month ahead of December 2027.",why:[['Current','₹4.2L'],['Target','₹6L'],['Left to fund','₹1.8L'],['Target date','Dec 2027'],['You add','₹15,000/month'],['Finishes','About Nov 2027']],vis:['goal',{n:'Emergency',pct:70,tg:'₹6L',dt:'Dec 2027',pace:1.08,lbl:'₹15,000/month'}],nx:"Emergency is ahead of schedule, so it has some slack. Travel has none.",r:['go1','trv','ov2'],hi:['#g1']},
 ret:{q:"Is my retirement goal on track?",a:"It is early rather than behind. Retirement holds ₹5.9L toward ₹1Cr with about 29 years left, and a goal this long depends mostly on how long the money compounds.",why:[['Current','₹5.9L'],['Target','₹1Cr'],['Progress','6%'],['Target year','2056 (about 29 years)'],['Share of your goal money','33%']],vis:['goal',{n:'Retirement',pct:6,tg:'₹1Cr',dt:'2056',pace:1,lbl:'a steady monthly contribution'}],nx:"Because the date is far away, small timing changes matter little here. Shorter goals like Travel and Home are more sensitive to a missed month.",r:['go1','hw','pf1'],hi:['#g3']}});
 Object.assign(SEC,{eqq:'Where My Money Is',dbt:'Where My Money Is',intl:'Where My Money Is',cash:'Where My Money Is',trv:'My Goals',emg:'My Goals',ret:'My Goals'});
+
+const TONE={
+ov1:{a:"You've made ₹3,72,200 on the ₹14,92,000 you put in. That's 24.9%, and about 60% of it came from Equity.",nx:"Most of the ₹18.6L is money you added yourself, so what you put in each month matters as much as what the markets do from here."},
+ov2:{a:"Easily. Your cash covers ₹1.1L right away, and the other ₹0.9L can come out of Debt funds, which land in your account in a day or two. Your Equity wouldn't be touched.",nx:"That way nothing has to be sold at a bad time. Your cash would be at zero afterwards though, so you'd want to top it up when you can."},
+al1:{a:"Not really. Equity is the biggest slice at 46%, but it's spread over five funds, and no single fund is more than 14% of everything you own.",nx:"If Equity dropped 20%, your whole portfolio would drop about 9%. The Debt, Gold and international money you hold is what cushions that."},
+al2:{a:"Gold jumped about 9% last quarter while your Equity went nowhere, and you added ₹20,000 to it in July. Together that took it from 14% to 18%.",nx:"Most of the move came from the price, not from new money. If Gold eases off, the slice will shrink as quickly as it grew."},
+go1:{a:"Home. You've got ₹6.8L of ₹25L, so you're 27% of the way there, and at the pace you're saving you'd be about 62% of the way by July 2029.",nx:"Home is behind schedule. To hit July 2029 you'd need to add about ₹6,900 more each month. If you'd rather keep saving what you do now, moving the date out by about 18 months gets you to the same place."},
+go2:{a:"Home. ₹20,000 brings it about two months closer. Emergency would gain more percentage points, but it's already on track, so it doesn't need the help.",nx:"A one-off ₹20,000 moves Home's date by a couple of months. To close the whole gap you'd need about ₹6,900 more every month. Want to see it in Home?",acts:[{l:'Put ₹20,000 in Home',gi:2,amt:20000},{l:'Put ₹20,000 in Travel',gi:0,amt:20000}]},
+hw:{a:"You're ₹6,900 a month short on Home. At your current pace you'd have around ₹15.5L by July 2029 and reach ₹25L around January 2031.",nx:"Until something changes, that gap grows by ₹6,900 every month."},
+hm:{a:"About ₹6,900 more a month. That takes Home from ₹11,300 to ₹18,200 and keeps July 2029 on track.",nx:"That's ₹82,800 more a year. If that feels like a lot, a smaller increase with a later date gets you there too. Want to see this month's top-up in Home?",acts:[{l:'Add ₹6,900 to Home',gi:2,amt:6900}]},
+dl:{a:"If you keep saving ₹11,300 a month, Home lands around January 2031, about 18 months later than planned.",nx:"You can trade money for time here: save more each month and keep the date, or keep the amount and take the later date."},
+ac1:{a:"Three things. You skipped October's ₹45,000 SIP, you bought ₹22,500 of a Nifty 50 ETF in November, and Gold went from 14% to 18% of your portfolio.",nx:"The skipped SIP is the only one you control, and it's about 2% of what you own. Worth keeping an eye on so one skip doesn't turn into a habit."},
+ac2:{a:"Yes, two things. Gold's jump changed your mix, and the skipped SIP slowed down your Home goal.",nx:"Neither is a problem on its own. Home is the one that feels a missed month the most."},
+pf1:{a:"Two things grew it: the ₹14.9L you put in, and about ₹3.7L of gains. Equity and Gold did most of the work.",nx:"The money you add still counts for more than the gains, so a skipped SIP shows up directly."},
+pf2:{a:"The Nifty 50 index fund added the most in rupees, about ₹1.4L. The Gold ETF did best in percentage terms, up 21%.",nx:"Most of that gap opened in the last six months, when Equity slowed down and Gold took off."},
+eqq:{a:"It's been flat for about three months because the broader Indian market has gone sideways, and your funds moved with it. Skipping October's SIP also meant less new money going in.",nx:"Equity's slice can shrink even when you sell nothing, because Gold grew faster. A single quarter is a short window to judge Equity by."},
+dbt:{a:"Debt went from 21% to 18%, mostly because Gold grew faster and made every other slice a bit smaller.",nx:"Slices move with prices, not just with what you buy or sell, so a smaller slice doesn't always mean less money."},
+intl:{a:"About 12% of what you own is outside India: 8% in the US Tech fund and 4% in a global index fund.",nx:"These also move with the rupee–dollar rate, so what you earn can differ from what the fund itself returns."},
+cash:{a:"Not really idle. You've got about ₹1.1L (6%) in cash: ₹0.75L in your savings account and ₹0.37L in a liquid reserve. It's the money you can reach instantly.",nx:"Cash is your safety net, but it doesn't grow much. Travel still needs ₹80,000 by March, so some of it already has a job."},
+trv:{a:"Yes. Travel is 60% funded and needs ₹80,000 more by March 2027, which is about ₹20,000 a month, and that's what you're adding.",nx:"There's no slack though. Miss one month and it slips past March."},
+emg:{a:"Yes, comfortably. It's 70% funded at ₹4.2L of ₹6L, and adding ₹15,000 a month finishes it in about a year, a month ahead of December 2027.",nx:"You've got some room here, unlike Travel."},
+ret:{a:"You're early, not behind. You have ₹5.9L toward ₹1Cr with about 29 years to go, and at this stage what matters most is how long the money gets to grow.",nx:"With that much time ahead, a missed month barely registers here. Travel and Home feel it a lot more."}};
+for(const k in TONE)Object.assign(ANS[k],TONE[k]);
 const SEG=["My current way of tracking investments already gives me almost everything I need.","I sometimes struggle to interpret my portfolio before making an investment decision.","I frequently have questions that my current apps or tracker don’t answer clearly.","I’m still figuring out what information actually matters when reviewing my investments."];
 $('#seg').innerHTML=SEG.map((t,i)=>`<label class="opt"><input type="radio" name="sg" value="${i}"><span>${t}</span></label>`).join('');
 const chk=()=>$('#go1').disabled=!($('#nm').value.trim()&&/\S+@\S+\.\S+/.test($('#em').value)&&$('#ph').value.trim().length>=6&&$('input[name=sg]:checked'));
@@ -217,23 +251,34 @@ $$('#s1 input').forEach(i=>i.addEventListener('input',chk));$$('#s1 input[type=r
 
 // ---- Charts
 const AL=[['Equity',46,'--c1'],['Debt',18,'--c2'],['Gold',18,'--c3'],['International',12,'--c4'],['Cash',6,'--c5']];
-let off=0;$('#donut').innerHTML=AL.map((a,i)=>{const len=a[1]*3.77,s=`<circle class="seg" id="sg${i}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="20" stroke-dasharray="${len-2} 400" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${a[0]} ${a[1]}%</title></circle>`;off+=len;return s}).join('')+'<text x="80" y="78" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">₹18.6L</text><text x="80" y="95" text-anchor="middle" font-size="9" fill="var(--mut)">total value</text>';
 const HD=[[['Nifty 50 Index Fund',2.61,14],['Flexi Cap Fund',2.05,11],['Nifty Next 50 Index',1.68,9],['Midcap 150 Index',1.31,7],['Small Cap Fund',.93,5]],[['Corporate Bond Fund',1.49,8],['Short Duration Fund',1.12,6],['Liquid Fund',.75,4]],[['Gold ETF',2.61,14],['Gold Savings Fund',.75,4]],[['US Tech Fund',1.49,8],['Global Index Fund',.75,4]],[['Savings Account',.75,4],['Liquid Reserve',.37,2]]];
-const leg=$('#leg'),legHTML=AL.map((a,i)=>`<div data-i="${i}"><i style="background:var(${a[2]})"></i>${a[0]}<span>${a[1]}%</span></div>`).join('');leg.innerHTML=legHTML;
-const holdHTML=i=>`<div class="hh"><b>${AL[i][0]}</b><span>₹${(HD[i].reduce((s,h)=>s+h[1],0)).toFixed(2)}L · ${AL[i][1]}% of portfolio</span></div>`+HD[i].map(h=>`<div class="hr"><div class="tp"><span>${h[0]}</span><b>₹${h[1]}L · ${h[2]}%</b></div><div class="bar"><div style="width:${h[2]/AL[i][1]*100}%;background:var(${AL[i][2]})"></div></div></div>`).join('');
-let curH=-1;
-function showH(i){if(i==curH)return;curH=i;leg.innerHTML=holdHTML(i);$('#donut').classList.add('dim');$$('#donut .seg').forEach((s,j)=>s.classList.toggle('hot',j==i));track('Allocation Hover','Where My Money Is',{m:{item:AL[i][0]}});clearTimeout(ctxT);ctxT=setTimeout(()=>plant('Where My Money Is',CTXA[i]),700)}
-function hideH(){clearTimeout(ctxT);if(curH<0)return;curH=-1;leg.innerHTML=legHTML;$('#donut').classList.remove('dim');$$('#donut .seg').forEach(s=>s.classList.remove('hot'))}
-leg.onmouseover=e=>{const r=e.target.closest('[data-i]');if(r)showH(+r.dataset.i)};
-$$('#donut .seg').forEach((s,i)=>s.onmouseenter=()=>showH(i));
-$('.donutrow').onmouseleave=hideH;
 const GL=[['Travel','1.2L','2L',60,'Mar 2027',[['Liquid Fund',.7,58],['Short Duration',.5,42]]],['Emergency','4.2L','6L',70,'Dec 2027',[['Liquid Fund',1.6,38],['Short Duration',1.5,36],['Savings Account',1.1,26]]],['Home','6.8L','25L',27,'Jul 2029',[['Nifty 50 Index',2.6,38],['Corporate Bond',2.4,35],['Flexi Cap',1.8,27]]],['Retirement','5.9L','1Cr',6,'2056',[['Nifty 50 Index',1.6,27],['US Tech',1.4,24],['Midcap 150',1.3,22],['Gold ETF',.9,15],['Next 50 Index',.7,12]]]];
-$('#goals').innerHTML=GL.map((g,i)=>`<div class="goal" id="g${i}" tabindex="0"><div class="fi"><div class="f1"><strong>${g[0]}</strong><em>₹${g[1]}</em><small>Target ₹${g[2]}</small><div class="bar"><div data-w="${g[3]}"></div></div><small>${g[3]}% · by ${g[4]}</small></div><div class="f2"><strong>${g[0]} is held in</strong>${g[5].map(h=>`<div class="gr"><span>${h[0]}</span><b>₹${h[1]}L · ${h[2]}%</b></div>`).join('')}</div></div></div>`).join('');
-let ctxT,ctxG;const CTXA=['eqq','dbt','al2','intl','cash'],CTXG={Travel:'trv',Emergency:'emg',Home:'hw',Retirement:'ret'};
+const GC=[1.2,4.2,6.8,5.9],GT=[2,6,25,100],ST={cur:1864200,inv:1492000};
+let pinI=-1,curH=-1,ctxT,ctxG;const leg=$('#leg'),CTXA=['eqq','dbt','al2','intl','cash'],CTXG={Travel:'trv',Emergency:'emg',Home:'hw',Retirement:'ret'};
+const legHTML=()=>AL.map((a,i)=>`<div class="lr" data-i="${i}"><i style="background:var(${a[2]})"></i>${a[0]}<span>${a[1]}%</span></div>`).join('');
+const holdHTML=i=>`<div class="hh"><b>${AL[i][0]}</b><span>${fmtL(HD[i].reduce((s,h)=>s+h[1],0)*1e5)} · ${AL[i][1]}% of portfolio</span>${pinI==i?'<button class="un" data-un="1" aria-label="Close">×</button>':'<em class="hint">Click the slice to keep this open</em>'}</div>`+HD[i].map(h=>`<div class="hr"><div class="tp"><span>${h[0]}</span><b>${fmtL(h[1]*1e5)} · ${h[2]}%</b></div><div class="bar"><div style="width:${Math.min(100,h[2]/Math.max(1,AL[i][1])*100)}%;background:var(${AL[i][2]})"></div></div></div>`).join('');
+function renderStats(){$('#st-cur').textContent=fmt(ST.cur);$('#st-inv').textContent=fmt(ST.inv);const g=ST.cur-ST.inv;$('#st-gain').textContent='+'+fmt(g)+' · '+(g/ST.inv*100).toFixed(1)+'%'}
+function renderAlloc(){const tot=HD.reduce((s,c)=>s+c.reduce((a,h)=>a+h[1],0),0);HD.forEach((c,i)=>{c.forEach(h=>h[2]=Math.round(h[1]/tot*100));AL[i][1]=Math.round(c.reduce((a,h)=>a+h[1],0)/tot*100)});
+ let off=0;$('#donut').innerHTML=AL.map((a,i)=>{const len=a[1]*3.77,s=`<circle class="seg" id="sg${i}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="20" stroke-dasharray="${len-2} 400" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${a[0]} ${a[1]}%</title></circle>`;off+=len;return s}).join('')+`<text x="80" y="78" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">₹${(ST.cur/1e5).toFixed(1)}L</text><text x="80" y="95" text-anchor="middle" font-size="9" fill="var(--mut)">total value</text>`;
+ $$('#donut .seg').forEach((s,i)=>{s.onmouseenter=()=>showH(i);s.onclick=()=>pin(i)});
+ leg.innerHTML=curH>=0?holdHTML(curH):legHTML();if(curH>=0){$('#donut').classList.add('dim');$$('#donut .seg').forEach((s,j)=>s.classList.toggle('hot',j==curH))}}
+function showH(i){if(pinI>=0&&i!=pinI)return;if(i==curH)return;curH=i;leg.innerHTML=holdHTML(i);$('#donut').classList.add('dim');$$('#donut .seg').forEach((s,j)=>s.classList.toggle('hot',j==i));track('Allocation Hover','Where My Money Is',{m:{item:AL[i][0]}});clearTimeout(ctxT);ctxT=setTimeout(()=>plant('Where My Money Is',CTXA[i]),700)}
+function hideH(){clearTimeout(ctxT);if(pinI>=0||curH<0)return;curH=-1;leg.innerHTML=legHTML();$('#donut').classList.remove('dim');$$('#donut .seg').forEach(s=>s.classList.remove('hot'))}
+function pin(i){if(pinI==i){unpin();return}pinI=i;curH=-1;showH(i);clearTimeout(ctxT);track('Allocation Pinned','Where My Money Is',{m:{item:AL[i][0]}});plant('Where My Money Is',CTXA[i])}
+function unpin(){if(pinI<0)return;pinI=-1;hideH();if(curH>=0){curH=-1;leg.innerHTML=legHTML();$('#donut').classList.remove('dim');$$('#donut .seg').forEach(s=>s.classList.remove('hot'))}}
+leg.onmouseover=e=>{const r=e.target.closest('[data-i]');if(r)showH(+r.dataset.i)};
+leg.onclick=e=>{if(e.target.closest('[data-un]')){unpin();return}const r=e.target.closest('[data-i]');if(r)pin(+r.dataset.i)};
+$('.donutrow').onmouseleave=hideH;
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.target.closest('.bub'))unpin()});
+document.addEventListener('click',e=>{if(pinI>=0&&!e.target.closest('.card[data-sec="Where My Money Is"]')&&!e.target.closest('#drawer'))unpin()});
+function renderGoals(live){const held=$$('.goal.held').map(g=>g.id);
+ GL.forEach((g,i)=>{g[1]=fmtL(GC[i]*1e5).replace('₹','');g[3]=Math.round(GC[i]/GT[i]*100);const tot=g[5].reduce((a,h)=>a+h[1],0);g[5].forEach(h=>h[2]=Math.round(h[1]/tot*100))});
+ $('#goals').innerHTML=GL.map((g,i)=>`<div class="goal${held.includes('g'+i)?' held':''}" id="g${i}" tabindex="0"><div class="fi"><div class="f1"><strong>${g[0]}</strong><em>₹${g[1]}</em><small>Target ₹${g[2]}</small><div class="bar"><div data-w="${g[3]}"${live?` style="width:${g[3]}%"`:''}></div></div><small>${g[3]}% · by ${g[4]}</small></div><div class="f2"><strong>Held in</strong>${g[5].map(h=>`<div class="gr"><span>${h[0]}</span><b>${fmtL(h[1]*1e5)} · ${h[2]}%</b></div>`).join('')}</div></div></div>`).join('');
+ $$('.goal').forEach(g=>{const nm=g.querySelector('strong').textContent,tog=()=>{g.classList.toggle('held');if(g.classList.contains('held')){clearTimeout(ctxG);plant('My Goals',CTXG[nm]);track('Goal Pinned','My Goals',{m:{goal:nm}})}};
+  g.addEventListener('mouseenter',()=>{clearTimeout(ctxG);ctxG=setTimeout(()=>plant('My Goals',CTXG[nm]),700);track('Goal Flipped','My Goals',{m:{goal:nm}})});g.addEventListener('mouseleave',()=>clearTimeout(ctxG));g.addEventListener('click',tog);g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tog()}})})}
 function plant(secName,key){const w=$('.card[data-sec="'+secName+'"] .bubs');if(!w||w.querySelector('.ed'))return;const ex=[...w.children].find(x=>x.dataset.k==key);if(ex){ex.classList.remove('nudge');void ex.offsetWidth;ex.classList.add('nudge');return}
  w.querySelectorAll('.ctx').forEach(x=>x.remove());const b=document.createElement('div');b.className='bub ctx arrive';b.dataset.k=key;b.dataset.ctx='1';b.tabIndex=0;b.innerHTML='💭 <span>'+ANS[key].q+'</span>';b.onclick=()=>editBub(b);b.onkeydown=e=>{if(e.target==b&&e.key=='Enter'&&!b.classList.contains('ed'))editBub(b)};w.prepend(b);track('Contextual Thought Shown',secName,{o:key,m:{via:'hover'}})}
-$$('.goal').forEach(g=>{g.addEventListener('mouseenter',()=>{clearTimeout(ctxG);ctxG=setTimeout(()=>plant('My Goals',CTXG[g.querySelector('strong').textContent]),700)});g.addEventListener('mouseleave',()=>clearTimeout(ctxG))});
-$$('.goal').forEach(g=>g.addEventListener('mouseenter',()=>track('Goal Flipped','My Goals',{m:{goal:g.querySelector('strong').textContent}})));
+renderStats();renderAlloc();renderGoals(false);
 const V=[14.1,14.6,15.0,15.6,16.2,16.9,17.5,18.1,18.5,18.6,18.5,18.64],M=['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
 const pts=V.map((v,i)=>[30+i*50,170-(v-13.5)*30]);
 $('#line').innerHTML=`<rect id="pw" x="0" y="0" width="0" height="182" rx="8" fill="var(--acc)" opacity="0"/><path class="a" d="M${pts.map(p=>p.join(',')).join('L')}L580,180L30,180Z"/><path class="l" d="M${pts.map(p=>p.join(',')).join('L')}"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${M[i]}: ₹${V[i]}L</title></circle><text x="${p[0]}" y="196" text-anchor="middle">${M[i]}</text>`).join('');
@@ -253,27 +298,28 @@ function editBub(b){if(b.classList.contains('ed'))return;const k=b.dataset.k,sec
 let drawerAcc=0;
 
 function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
-function fmtR(n){return fmt(Math.round(n/100)*100)}
 function fmtL(n){const l=n/1e5;if(l>=100)return '₹'+(l/100).toFixed(2).replace(/\.?0+$/,'')+'Cr';return '₹'+l.toFixed(2).replace(/\.?0+$/,'')+'L'}
-function amts(s){const o=[],re=/(\d+(?:\.\d+)?)\s?(crore|cr|lakhs?|lacs?|l|k)?\b(?!\s?(?:years?|yrs?|months?|%))/gi;let m;while(m=re.exec(s)){let n=parseFloat(m[1]),u=(m[2]||'').toLowerCase();if(u=='k')n*=1e3;else if(/^l/.test(u))n*=1e5;else if(/^cr/.test(u))n*=1e7;else if(n<1000)continue;o.push(n)}return o}
+function amts(s){s=s.replace(/(\d),(?=\d)/g,'$1');const o=[],re=/(₹|rs\.?|inr)?\s?(\d+(?:\.\d+)?)\s?(crore|cr|lakhs?|lacs?|thousand|l|k)?\b(?!\s?(?:years?|yrs?|months?|%))/gi;let m;while(m=re.exec(s)){let n=parseFloat(m[2]),u=(m[3]||'').toLowerCase();if(u=='k'||u=='thousand')n*=1e3;else if(/^l/.test(u))n*=1e5;else if(/^cr/.test(u))n*=1e7;else if(n<1000&&!m[1])continue;o.push(n)}return o}
 function yrsOf(s){const m=/(\d+(?:\.\d+)?)\s?(?:years?|yrs?)/i.exec(s);return m?parseFloat(m[1]):0}
 function pmt(target,yrs,rate){const n=yrs*12,r=rate/12;return r?target*r/(Math.pow(1+r,n)-1):target/n}
 const SIMPLE=(q,k,a,intent)=>({q,a,r:[k].concat((ANS[k]?ANS[k].r:[]).slice(0,2)),intent});
+function soon(amt){const m=amt/11300;if(m<1){const w=Math.max(1,Math.round(m*4.3));return `about ${w} week${w>1?'s':''}`}const r=Math.round(m);return `about ${r} month${r>1?'s':''}`}
+const ptf=x=>x<10?x.toFixed(1):x.toFixed(0);
 function gen(q,k){const s=q.toLowerCase(),A=amts(q),Y=yrsOf(q);
  if(/rebalanc|book (some |the )?profit|\bsell\b|\bexit\b|should i (buy|switch|redeem|reduce|increase)|what should i (buy|sell|switch)/.test(s))
-  return {q,intent:'advice',sec:'Where My Money Is',a:"I can’t tell you to buy, sell or rebalance. What I can show is how far each part of your portfolio sits from a target mix you choose.",why:[['Gold today','18%'],['Gold a year ago','11%'],['If your Gold target were 12%','6 points over · about ₹1.1L'],['If your Gold target were 15%','3 points over · about ₹0.6L'],['Equity today','46% (49% last quarter)']],vis:['hold',{i:2}],nx:"Rebalancing means moving money back toward a target mix you set. Whether to do it, and how, depends on your target, costs and taxes, which are decisions for you or a registered adviser.",r:['al2','al1','ov2'],hi:['#sg2']};
+  return {q,intent:'advice',sec:'Where My Money Is',a:"Gold has had a great run. It's 18% of your portfolio now, up from 11% a year ago. Whether that's too much depends on the mix you're after: if you wanted Gold at 12%, you'd be 6 points over, which is about ₹1.1L.",why:[['Gold today','18%'],['Gold a year ago','11%'],['If your Gold target were 12%','6 points over · about ₹1.1L'],['If your Gold target were 15%','3 points over · about ₹0.6L'],['Equity today','46% (49% last quarter)']],vis:['hold',{i:2}],nx:"Moving that ₹1.1L out of Gold and into Equity would take Equity from 46% to about 52%. Selling can come with tax too, so it's worth knowing what you'd actually keep first.",r:['al2','al1','ov2'],hi:['#sg2']};
  if(/withdraw|redeem|\bpull|take out|liquidat|cash out|come from/.test(s)){const amt=A[0]||20000,cash=110000,debt=336000,fc=Math.min(amt,cash),fd=Math.min(Math.max(amt-cash,0),debt),fe=Math.max(amt-cash-debt,0);
-  const a=fd==0&&fe==0?`Yes. ${fmt(amt)} is within your cash of ₹1.1L, so nothing has to be redeemed. Cash would fall from 6% to ${((cash-amt)/1864200*100).toFixed(1)}% of the portfolio.`:fe==0?`Cash covers ${fmt(fc)} and the remaining ${fmt(fd)} would come from Debt funds within 1–2 working days. Equity stays untouched.`:`Cash and Debt together cover ₹4.5L, so ${fmt(fe)} would have to come from Equity.`;
-  return {q,intent:'withdraw',sec:'Where My Money Is',a,why:[['Cash available','₹1.1L · instant'],['Debt funds available','₹3.4L · 1–2 days'],['Needed',fmt(amt)],['From Cash',fmt(fc)],['From Debt',fmt(fd)],['From Equity',fmt(fe)]],vis:['water',{s:[['Cash',fc/1e5],['Debt',fd/1e5],['Equity',fe/1e5]],mx:Math.max(fc,fd,fe,1e4)/1e5}],nx:"Using cash first leaves your investments untouched but uses up the quickest source. Debt funds come next, and Equity is the slowest and the most sensitive to price."+(fc>0?" Keep in mind Travel still needs ₹80,000 by March 2027.":""),r:['ov2','go1','al1'],hi:['#sg4','#sg1']}}
+  const a=fd==0&&fe==0?`Yes, easily. ${fmt(amt)} comes straight out of your cash, so nothing has to be sold. Your cash would go from 6% to ${((cash-amt)/1864200*100).toFixed(1)}% of the portfolio.`:fe==0?`Your cash covers ${fmt(fc)} and the other ${fmt(fd)} would come out of Debt funds, which take a day or two. Your Equity stays where it is.`:`Cash and Debt together cover ₹4.5L, so the last ${fmt(fe)} would have to come out of Equity.`;
+  return {q,intent:'withdraw',sec:'Where My Money Is',a,why:[['Cash available','₹1.1L · instant'],['Debt funds available','₹3.4L · 1–2 days'],['Needed',fmt(amt)],['From Cash',fmt(fc)],['From Debt',fmt(fd)],['From Equity',fmt(fe)]],vis:['water',{s:[['Cash',fc/1e5],['Debt',fd/1e5],['Equity',fe/1e5]],mx:Math.max(fc,fd,fe,1e4)/1e5}],nx:"Cash first is the quickest and keeps your investments working. Debt is next, and Equity comes last because it's the slowest to get out of and it moves with the market."+(fc>0?" Just remember Travel still needs ₹80,000 by March.":""),r:['ov2','go1','al1'],hi:['#sg4','#sg1']}}
  if(/corpus|education|tuition|college|wedding|down ?payment|save (up )?for|goal|reach|build|create/.test(s)&&A.length&&Y>0&&Y<=40){const T=Math.max(...A),p0=pmt(T,Y,0),p6=pmt(T,Y,.06),p8=pmt(T,Y,.08);
-  return {q,intent:'goalplan',sec:'My Goals',a:`To reach ${fmtL(T)} in ${Y} years you would need about ${fmtR(p8)} a month if your investments grow 8% a year, or ${fmtR(p0)} a month with no growth.`,why:[['Goal',fmtL(T)],['Time',Y+' years'],['Needed with no growth',fmtR(p0)+'/month'],['Needed at 6% a year',fmtR(p6)+'/month'],['Needed at 8% a year',fmtR(p8)+'/month'],['You invest today (all goals)','₹45,000/month']],vis:['bars',{rows:[['No growth',p0],['At 6% a year',p6],['At 8% a year',p8],['Your total today',45000]]}],nx:`You can change three things: the monthly amount, the timeline or the target. At 8% a year, ${Y+2} years needs about ${fmtR(pmt(T,Y+2,.08))} a month, and a target of ${fmtL(T*.8)} in ${Y} years needs about ${fmtR(pmt(T*.8,Y,.08))} a month. Growth rates here are assumptions, not predictions.`,r:['go1','hm','ov1'],hi:['#g2']}}
- if(/(where|how|what|which).*(invest|put|park|deploy)|extra money|spare money|bonus|windfall|lump ?sum|if i (have|get|invest)/.test(s)){const amt=A[0]||20000,m=Math.max(1,Math.round(amt/11300));
-  return {q,intent:'newmoney',sec:'My Goals',a:`I can’t recommend where to put it. What I can show is what ${fmt(amt)} would change in each goal. It is about ${(amt/1864200*100).toFixed(1)}% of your portfolio.`,why:[['Share of portfolio',(amt/1864200*100).toFixed(1)+'%'],['Home',`+${(amt/25e5*100).toFixed(1)} pts · about ${m} month${m>1?'s':''} sooner`],['Emergency',`+${(amt/6e5*100).toFixed(1)} pts · already on track`],['Travel',`+${Math.min(100,amt/2e5*100).toFixed(0)} pts · already on track`],['Home gap','₹6,900/month']],vis:['goal',{pace:.64}],nx:"Common planning choices are to put it toward the goal furthest behind (Home), to finish a goal that is nearly there (Travel), or to hold it as cash for near-term needs. Each changes a different timeline. Choosing specific funds is a decision for you or a registered adviser.",r:['go1','hm','dl'],hi:['#g2','#g1','#g0']}}
+  return {q,intent:'goalplan',sec:'My Goals',a:`To get ${fmtL(T)} in ${Y} years you'd need to put away about ${fmtR(p8)} a month if your money grows 8% a year, or ${fmtR(p0)} a month if it doesn't grow at all. ${p8>45000?"You're investing ₹45,000 a month across everything right now, so this goal alone would need more than that.":`That's about ${Math.round(p8/45000*100)}% of the ₹45,000 you invest each month.`}`,why:[['Goal',fmtL(T)],['Time',Y+' years'],['Needed with no growth',fmtR(p0)+'/month'],['Needed at 6% a year',fmtR(p6)+'/month'],['Needed at 8% a year',fmtR(p8)+'/month'],['You invest today (all goals)','₹45,000/month']],vis:['bars',{rows:[['No growth',p0],['At 6% a year',p6],['At 8% a year',p8],['Your total today',45000]]}],nx:`A couple of ways to make it easier: give it more time (${Y+2} years brings it down to about ${fmtR(pmt(T,Y+2,.08))} a month) or aim a bit lower (${fmtL(T*.8)} in ${Y} years needs about ${fmtR(pmt(T*.8,Y,.08))} a month). The growth rates are assumptions, not promises.`,r:['go1','hm','ov1'],hi:['#g2']}}
+ if(/(where|how|what|which).*(invest|put|park|deploy)|extra money|spare money|bonus|windfall|lump ?sum|if i (have|get|invest)/.test(s)){const amt=A[0]||20000,sh=amt/1864200*100;
+  return {q,intent:'newmoney',sec:'My Goals',a:`${fmt(amt)} is about ${sh.toFixed(sh<1?2:1).replace(/0$/,'')}% of your portfolio. Where it helps depends on what you want: Home is furthest behind, Travel is closest to done, or you could keep it as cash.`,why:[['Share of portfolio',sh.toFixed(sh<1?2:1)+'%'],['Home',`+${ptf(amt/25e5*100)} pts · ${soon(amt)} sooner`],['Emergency',`+${ptf(amt/6e5*100)} pts · already on track`],['Travel',`+${ptf(Math.min(100,amt/2e5*100))} pts · already on track`],['Home gap','₹6,900/month']],vis:['goal',{pace:.64}],nx:`In Home, it brings your date ${soon(amt)} closer. In Travel, it takes you from 60% to ${Math.round((1.2e5+amt)/2e5*100)}%. As cash, it just sits there for anything that comes up. Pick one and I'll show you how your portfolio would look.`,acts:[{l:`Put ${fmt(amt)} in Home`,gi:2,amt},{l:`Put ${fmt(amt)} in Travel`,gi:0,amt},{l:`Keep ${fmt(amt)} as cash`,gi:-1,amt}],r:['go1','hm','dl'],hi:['#g2','#g1','#g0']}}
  const MAP=[[/gold/,'al2'],[/concentrat|diversif|too much in|depend/,'al1'],[/(made|earned|profit|return|gain)/,'ov1'],[/behind|on track|attention/,'go1'],[/what changed|recent|skipp/,'ac1'],[/grow|slow|perform/,'pf1'],[/contribut|biggest difference|best (fund|perform)/,'pf2']];
  for(const [re,key] of MAP)if(re.test(s))return Object.assign({},ANS[key],{q,intent:'matched:'+key,sec:SEC[key]});
- if(/corpus|education|tuition|college|wedding|down ?payment|goal/.test(s))return Object.assign(SIMPLE(q,k,"To work that out I need an amount and a timeline, for example “₹30L in 4 years”. Ask again with both and I’ll show what it takes.",'needmore'),{sec:'My Goals'});
- return SIMPLE(q,k,"This prototype can’t answer that one yet. Your question has been saved, and it will help decide what gets built next.",'none')}
-
+ if(/corpus|education|tuition|college|wedding|down ?payment|goal/.test(s))return Object.assign(SIMPLE(q,k,"Tell me the amount and how long you've got, like “₹30L in 4 years”, and I'll work out what it takes.",'needmore'),{sec:'My Goals'});
+ return SIMPLE(q,k,"I can't answer that one yet, but I've noted it down. These are things I can help with right now.",'none')}
+function fmtR(n){return fmt(Math.round(n/100)*100)}
 function readDone(){const ms=drawerAcc+(drawerT?Date.now()-drawerT:0);if(drawerT||drawerAcc){track('Answer Read','',{m:{ms:Math.min(ms,300000),capped:ms>300000}})}drawerT=0;drawerAcc=0}
 function segs(h){let o=0;return AL.map((a,i)=>{const l=a[1]*3.77,s=`<circle class="${i==h?'pulse':''}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="${i==h?26:16}" opacity="${i==h?1:.18}" stroke-dasharray="${l-2} 400" stroke-dashoffset="${-o}" transform="rotate(-90 80 80)"/>`;o+=l;return s}).join('')}
 const VIS={
@@ -285,21 +331,63 @@ hold:p=>VIS.alloc({i:p.i})+'<div style="margin-top:12px">'+HD[p.i].map(h=>`<div 
 chg:p=>'<div style="display:flex;flex-wrap:wrap;gap:10px">'+p.rows.map(r=>`<div class="cg"><small>${r[0]}</small><em>${r[1]}</em><u>↓</u><strong>${r[2]}</strong></div>`).join('')+'</div>',
 water:p=>{const tot=p.s.reduce((a,s)=>a+s[1],0);return p.s.map((s,i)=>`<div class="wf"><div style="display:flex;justify-content:space-between"><span>${s[0]}</span><b>${fmtL(s[1]*1e5)}</b></div><div class="bar"><div style="width:${s[1]/(p.mx||1.1)*100}%"></div></div></div>${i<p.s.length-1?'<div class="ar">↓</div>':''}`).join('')+`<div class="sub">Total sourced: ${fmtL(tot*1e5)}</div>`},
 bars:p=>{const m=Math.max(...p.rows.map(r=>r[1]));return p.rows.map(r=>`<div class="hb"><span style="width:130px">${r[0]}</span><i style="width:${r[1]/m*40}%;${r[0].startsWith('Your')?'background:var(--mut)':''}"></i><b>${fmt(r[1])}</b></div>`).join('')}};
-function clearHi(){$$('.hot').forEach(e=>e.classList.remove('hot'));$('#donut').classList.remove('dim');$('#pw').setAttribute('opacity',0)}
+function clearHi(){$$('.hot').forEach(e=>e.classList.remove('hot'));$('#donut').classList.remove('dim');$('#pw').setAttribute('opacity',0);if(curH>=0){$('#donut').classList.add('dim');$$('#donut .seg').forEach((s,j)=>s.classList.toggle('hot',j==curH))}}
 function openAns(k,custom,sec,rel,obj){readDone();const a=obj||ANS[k],d=$('#drawer');
  const L=[`<div class="ans">${a.a}</div>${custom&&!obj?'<div class="note">This prototype has a limited set of answers, so this is the closest one available.</div>':''}`];
- if(a.why&&a.why.length)L.push(`<small>Why this answer</small><div class="why">${a.why.map(w=>`<div><span>${w[0]}</span><b>${w[1]}</b></div>`).join('')}</div>`);
+ if(a.why&&a.why.length)L.push(`<small>The numbers</small><div class="why">${a.why.map(w=>`<div><span>${w[0]}</span><b>${w[1]}</b></div>`).join('')}</div>`);
  if(a.vis)L.push(`<small>See it</small><div class="vis">${VIS[a.vis[0]](a.vis[1])}</div>`);
- if(a.nx)L.push(`<small>What next</small><p class="nx">${a.nx}</p><div class="note">Planning context only, not financial advice.</div>`);
- L.push(`<small>${a.nx?'Keep thinking':'Try one of these'}</small><div class="chips">${a.r.map(r=>`<button class="chip" data-r="${r}">${ANS[r].q}</button>`).join('')}</div>`);
+ if(a.nx)L.push(`<small>What you could do</small><p class="nx">${a.nx}</p>${a.acts?`<div class="acts">${a.acts.map((x,i)=>`<button class="act" data-a="${i}">${x.l}</button>`).join('')}</div>`:''}`);
+ L.push(`<small>${a.nx?'Keep going':'Try one of these'}</small><div class="chips">${a.r.map(r=>`<button class="chip" data-r="${r}">${ANS[r].q}</button>`).join('')}</div>`);
  $('#dc').innerHTML=`<small>${custom?'Your question':'Question'}</small><h3>${custom||a.q}</h3>`+L.map((h,i)=>`<div class="lay" style="animation-delay:${i*.12}s">${h}</div>`).join('');
  $$('.chip').forEach(c=>c.onclick=()=>{track('Related Question Clicked',SEC[c.dataset.r]||'Related',{o:c.dataset.r,m:{label:ANS[c.dataset.r].q}});openAns(c.dataset.r,null,SEC[c.dataset.r]||sec,1)});
+ $$('.act').forEach(b=>b.onclick=()=>{const x=a.acts[+b.dataset.a];doAdd(x.gi,x.amt,null,'preview','drawer')});
  if(!d.classList.contains('on')){d.classList.add('on');$('#dash').classList.add('open');if(svOpen){svWas=true;svOpen=false;layout()}track('Drawer Opened',sec,{o:k})}
  drawerT=Date.now();const cs=a.sec||SEC[k]||sec;$$('.card').forEach(c=>c.classList.toggle('hl',c.dataset.sec==cs));
  clearHi();(a.hi||[]).forEach(s=>{$$(s).forEach(e=>e.classList.add('hot'));if(s[1]=='s')$('#donut').classList.add('dim')});
  if(a.per){const w=$('#pw');w.setAttribute('x',20+a.per[0]*50);w.setAttribute('width',(a.per[1]-a.per[0])*50+20);w.setAttribute('opacity',.12)}
  const tg=$$('.card').find(c=>c.dataset.sec==cs);if(tg){const r=tg.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)tg.scrollIntoView({behavior:'smooth',block:'center'})}
  if(!firstInt){firstInt=true;track('Time To First Interaction','',{m:{ms:Date.now()-dashT}})}}
+
+// ---- Portfolio updates (what-if preview or "I did this")
+const GK=[[/travel|trip|vacation|holiday/,0],[/emergency|rainy/,1],[/home|house|flat|apartment|down ?payment/,2],[/retire|pension/,3]];
+function classOf(n){n=n.toLowerCase();if(/gold/.test(n))return 2;if(/international|global|\bus\b|nasdaq|s&p|overseas/.test(n))return 3;if(/liquid|debt|bond|duration|gilt|money market|overnight/.test(n))return 1;if(/savings|cash/.test(n))return 4;return 0}
+function findH(n){n=n.toLowerCase();let r=null;HD.forEach(c=>c.forEach(h=>{const x=h[0].toLowerCase();if(!r&&(x.includes(n)||n.includes(x)))r=h}));return r}
+function restore(sn){const o=JSON.parse(sn);HD.length=0;HD.push(...o.HD);GL.length=0;GL.push(...o.GL);GC.splice(0,GC.length,...o.GC);Object.assign(ST,o.ST);renderStats();renderAlloc();renderGoals(true)}
+let undoS=null,pend=null,lastCh=null;
+function banner(html,preview){const b=$('#ub');b.hidden=false;b.innerHTML=`<div>${html}</div><div class="bt">${preview?'<button class="sb p" id="ubk">I’ve done this</button>':''}<button class="sb" id="ubu">Undo</button></div>`;$('#ubu').onclick=undo;if(preview)$('#ubk').onclick=keep}
+function undo(){if(!undoS)return;restore(undoS);if(lastCh){lastCh.remove();lastCh=null}$('#ub').hidden=true;track(pend?'Preview Undone':'Update Undone','Updates');undoS=null;pend=null}
+function keep(){if(!pend)return;pend=null;track('Preview Kept','Updates');const b=$('#ub');b.querySelector('div').innerHTML='<b>Saved.</b> This is now part of your portfolio.';$('#ubk').remove()}
+function doAdd(gi,amt,fund,mode,via){if(pend){restore(pend.snap);if(lastCh){lastCh.remove();lastCh=null}}
+ const snap=JSON.stringify({HD,GL,GC,ST}),aL=amt/1e5;undoS=snap;
+ if(gi>=0){GC[gi]+=aL;const gh=GL[gi][5];if(fund){const h=gh.find(x=>x[0].toLowerCase()==fund.toLowerCase());if(h)h[1]+=aL;else gh.push([fund,aL,0]);const f=findH(fund);if(f&&f[0].toLowerCase()==fund.toLowerCase())f[1]+=aL;else HD[classOf(fund)].push([fund,aL,0])}
+  else{const tot=gh.reduce((a,h)=>a+h[1],0);gh.forEach(h=>{const sh=aL*h[1]/tot;h[1]+=sh;const f=findH(h[0]);if(f)f[1]+=sh;else HD[classOf(h[0])].push([h[0],sh,0])})}}
+ else HD[4][0][1]+=aL;
+ ST.cur+=amt;ST.inv+=amt;renderStats();renderAlloc();renderGoals(true);
+ const nm=gi>=0?GL[gi][0]:'Cash',pc=gi>=0?GL[gi][3]:null;
+ const msg=gi>=0?`${nm} is now <b>${pc}%</b> funded (${fmtL(GC[gi]*1e5)} of ₹${GL[gi][2]}).`:`Your cash is now <b>${fmtL((HD[4].reduce((a,h)=>a+h[1],0))*1e5)}</b>.`;
+ banner(`${mode=='preview'?'<b>Preview:</b> ':'<b>Updated:</b> '}${fmt(amt)} added to ${nm}${fund?' ('+fund+')':''}. ${msg}`,mode=='preview');
+ pend=mode=='preview'?{snap}:null;
+ const c=document.createElement('div');c.className='ch hot';c.innerHTML=`<strong>${mode=='preview'?'Preview: ':'Today: '}${fmt(amt)} added to ${nm}</strong><p>${fund?'Into '+fund+'.':gi>=0?'Split across the funds already in '+nm+'.':'Kept as cash.'}</p><em>${gi>=0?nm+' is now '+pc+'% funded':'Cash is now '+AL[4][1]+'% of your portfolio'}</em>`;
+ const cs=$('.chs');if(cs){cs.prepend(c);lastCh=c;setTimeout(()=>c.classList.remove('hot'),3500)}
+ [gi>=0?'#g'+gi:null,'#st-cur','#donut'].forEach(s=>{const e=s&&$(s);if(e){e.classList.remove('flash');void e.getBoundingClientRect;e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),2000)}});
+ track(mode=='preview'?'Preview Applied':'Portfolio Updated','Updates',{m:{goal:nm,amount:amt,fund:fund||null,via}})}
+function cbMsg(html,chips){const m=$('#cbm');m.hidden=false;m.innerHTML=html+(chips?'<div class="chips" style="margin-top:10px">'+chips.map((c,i)=>`<button class="chip" data-c="${i}">${c.l}</button>`).join('')+'</div>':'');if(chips)$$('#cbm .chip').forEach(b=>b.onclick=()=>chips[+b.dataset.c].f());clearTimeout(cbMsg.t);if(!chips)cbMsg.t=setTimeout(()=>m.hidden=true,9000)}
+function parseUpd(text){const A=amts(text);let gi=-1;for(const [re,i] of GK)if(re.test(text.toLowerCase())){gi=i;break}
+ const m=/((?:icici|hdfc|sbi|axis|nippon|kotak|uti|mirae|parag|motilal)[a-z .&-]*?(?:liquid|index|flexi ?cap|bond|gold|debt|equity|short duration|etf|fund)(?: fund)?)/i.exec(text);let fund=null;
+ if(m){fund=m[1].trim().replace(/\s+/g,' ').split(' ').map(w=>/^(icici|hdfc|sbi|uti|etf)$/i.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');if(!/(fund|etf)$/i.test(fund))fund+=' Fund'}
+ return {amt:A.length?Math.max(...A):0,gi,fund}}
+function submitCB(text,via){text=text.trim();if(!text)return;$('#cbi').value='';track('Portfolio Update Submitted','Composer',{e:text,m:{via}});const p=parseUpd(text);
+ if(/\b(withdrew|redeemed|sold|took out|spent)\b/i.test(text)&&p.amt){cbMsg("Got it. I can log money you add to a goal for now. Withdrawals are coming next.");track('Update Not Supported','Composer',{e:text});return}
+ if(p.amt&&(p.gi>=0||p.fund)&&!/\?\s*$/.test(text)){if(p.gi<0){cbMsg(`Which goal is the ${fmt(p.amt)} for?`,GL.map((g,i)=>({l:g[0],f:()=>{$('#cbm').hidden=true;doAdd(i,p.amt,p.fund,'told',via);cbMsg(`Done. I've added ${fmt(p.amt)} to ${g[0]}${p.fund?' ('+p.fund+')':''} and updated everything that depends on it.`)}})));return}
+  doAdd(p.gi,p.amt,p.fund,'told',via);cbMsg(`Done. I've added ${fmt(p.amt)} to ${GL[p.gi][0]}${p.fund?' ('+p.fund+')':''} and updated everything that depends on it.`);return}
+ const g=gen(text,'ov1');askedN++;typedN++;updateGate();track('Question Submitted','Composer',{e:text,m:{edited:true,length:text.length,intent:g.intent,via:'composer'}});if(g.intent=='none')track('Custom Question Unanswered','Composer',{e:text});$('#cbm').hidden=true;openAns('ov1',text,g.sec||'Portfolio Overview',0,g)}
+$('#cbs').onclick=()=>submitCB($('#cbi').value,'text');$('#cbi').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')submitCB($('#cbi').value,'text')});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$('#mic').style.display='none';else $('#mic').onclick=()=>{if(rec){rec.stop();return}
+ try{rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;let fin='';track('Voice Input Started','Composer');$('#mic').classList.add('on');$('#cbi').placeholder='Listening…';
+  rec.onresult=e=>{let tx='';for(const r of e.results){tx+=r[0].transcript;if(r.isFinal)fin=tx}$('#cbi').value=tx};
+  rec.onerror=()=>{cbMsg("I couldn't hear that. You can type it instead.")};
+  rec.onend=()=>{$('#mic').classList.remove('on');$('#cbi').placeholder='Tell me what you did today, e.g. “I put ₹20,000 into my Home fund”';const v=$('#cbi').value.trim();rec=null;if(v){track('Voice Input Used','Composer',{e:v});submitCB(v,'voice')}};rec.start()}catch(e){rec=null;$('#mic').classList.remove('on')}};
 function closeDrawer(){if(!$('#drawer').classList.contains('on'))return;readDone();$('#drawer').classList.remove('on');$('#dash').classList.remove('open');if(svWas){svWas=false;svOpen=true;layout()}$$('.card').forEach(c=>c.classList.remove('hl'));clearHi();track('Drawer Closed')}
 $('#dx').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.target.closest('.bub'))closeDrawer()});
 
