@@ -1709,6 +1709,9 @@ const FUND_GAINS = {
   'Corporate Bond Fund': 'about +₹0.2L over 12 months',
 };
 
+// 12-month gains by asset class (₹ lakh).
+const CLASS_GAINS = { Equity: 2.2e5, Debt: 0.2e5, Gold: 0.8e5, International: 0.5e5, Cash: 0 };
+
 const CHANGES = [
   {
     id: 'c1',
@@ -2160,20 +2163,128 @@ const SEC = {
   ret: 'My Goals',
 };
 
-// ---- js/questionEngine.js
+// ---- js/lexicon.js
 /*
- * Turns a question into an answer object. Order of attempts:
- *   1. computed answers that use the live portfolio (goal timing, what-ifs, withdrawals, market falls...)
- *   2. the written answers in answers.js, matched by keyword
- *   3. follow-ups that lean on the previous answer ("30L in 5 years", "and for Travel?")
- * Every answer is kept short: a (answer), fact (the consequence), nx (what next), plus optional detail rows and a visual.
+ * Everything the engine knows about HOW people phrase questions, as data.
+ * To teach it a new phrasing, add a cue here. No other file needs to change.
+ *
+ * A question is read as three things:
+ *   subject   what it is about (a goal, an asset class, a fund, or the whole portfolio)
+ *   ask       what the person wants to know about it (status, gain, share, finish date...)
+ *   scenario  an optional "what if" (skip months, add money, market falls, withdraw...)
  */
-const GK = [
-  [/travel|trip|vacation|holiday/, 0],
-  [/emergency|rainy/, 1],
-  [/home|house|flat|apartment|down ?payment/, 2],
-  [/retire|pension/, 3],
-];
+const LEXICON = {
+  // Words that point at a subject. Fund names are added automatically from the portfolio data.
+  goals: [
+    [/travel|trip|vacation|holiday/, 0],
+    [/emergency|rainy/, 1],
+    [/home|house|flat|apartment|down ?payment/, 2],
+    [/retire|pension/, 3],
+  ],
+  classes: [
+    [/\bequit|\bstocks?\b|mutual fund/, 0],
+    [/\bdebt|\bbonds?\b/, 1],
+    [/\bgold/, 2],
+    [/international|abroad|overseas|foreign|outside india|\bus\b|global/, 3],
+    [/\bcash|savings account|liquid/, 4],
+  ],
+  // What is being asked. Each cue adds its weight; the highest total wins.
+  asks: {
+    status: [
+      [
+        /\b(will|can|am) i\b|on track|in time|on time|enough|behind|ahead|how is|how are|how far|status|progress|reach|doing/,
+        2,
+      ],
+    ],
+    value: [[/how much (do i have|is|are|money|have i got)|worth|balance|value|holding/, 2]],
+    share: [[/\bshare\b|percent|proportion|how much of|allocation|weight|out of my|\d\s?%\s?of/, 2]],
+    gain: [
+      [/made|earn|profit|gain|returns?\b|grown|growth|appreciat|performance|performing|how is .* doing/, 2],
+    ],
+    finish: [[/\bwhen\b|finish|complete|done by|\bdate\b|how long|how soon/, 2]],
+    needed: [[/(each|every|per|a) month|monthly|step ?up|how much more|required|need to save/, 2]],
+    why: [[/\bwhy\b|how come|reason|what (caused|made)|explain/, 3]],
+    list: [
+      [
+        /which (funds?|investments?)|what are|list|show me|holdings|made up|composition|breakdown|invested in|inside/,
+        2,
+      ],
+    ],
+    rank: [
+      [
+        /biggest|largest|top\b|best|worst|smallest|least|most|highest|lowest|closest|furthest|behind|attention|first/,
+        2,
+      ],
+    ],
+    compare: [
+      [/\bvs\b|versus|compare|compared|difference between|bigger|smaller|better than|more than|less than/, 3],
+    ],
+    advice: [
+      [/should i|recommend|suggest|advise|rebalanc|book (some |the )?profit|\bsell\b|\bbuy\b|switch/, 3],
+    ],
+    inflation: [[/inflation|purchasing power|real value|today'?s (money|terms|rupees)/, 5]],
+    monthly: [
+      [
+        /(how much|what).*(invest|put|save|sip).*(month|each|every)|monthly (sip|investment|saving)|my sip/,
+        5,
+      ],
+    ],
+    total: [
+      [
+        /\btotal\b|net worth|portfolio value|current value|how much (am i worth|do i have)\b|portfolio worth/,
+        2,
+      ],
+    ],
+  },
+  // When two asks tie, the earlier one wins.
+  askPriority: [
+    'compare',
+    'rank',
+    'why',
+    'advice',
+    'inflation',
+    'monthly',
+    'needed',
+    'finish',
+    'gain',
+    'share',
+    'total',
+    'value',
+    'list',
+    'status',
+  ],
+  // "What if" cues.
+  scenarios: {
+    withdraw: /withdraw|redeem|\bpull|take out|liquidat|cash out|come from|need(ed)? \S+ (urgently|suddenly)/,
+    fall: /(fall|drop|crash|decline|correction|plunge|tank)/,
+    fallContext: /(market|shares?|stocks?|equity|nifty|sensex|\d\s?%)/,
+    skip: /\b(skip|miss|pause|stop|delay|don'?t|do not|not|without)\b[^.?]*\b(invest|sip|contribut|put|deposit|saving|month)/,
+    monthly: /a month|per month|monthly|each month|\/month|every month/,
+    addMore: /what if|add|increase|extra|more|raise|bump|top ?up/,
+    lump: /invest|put|add|deposit|park|today|now|one go|lump/,
+    plan: /corpus|education|tuition|college|wedding|down ?payment|save (up )?for|goal|reach|build|create|target|instead|make it/,
+    portfolioTarget: /portfolio|reach|hit|worth|become|grow|cross|get to/,
+  },
+  // Which written answer explains "why" for a subject. Add a row to cover a new "why" question.
+  explainers: {
+    class: { 0: 'eqq', 1: 'dbt', 2: 'al2' },
+    goal: { 0: 'trv', 1: 'emg', 2: 'hw', 3: 'ret' },
+    portfolio: 'pf1',
+  },
+  // Words ignored when comparing a typed question to the written ones.
+  stopwords:
+    'the a an i my me is are do does of to in on and or it that this what how if for will can be am at by with have has actually'.split(
+      ' ',
+    ),
+  // Starts of messages that lean on the previous answer.
+  followUpStarts: /^(and|what about|how about|then|so|ok|okay|also|what if|same|but)\b/,
+};
+
+// ---- js/world.js
+/*
+ * A read-only model of the live portfolio, plus helpers that answer "what if" on a copy of it.
+ * Renderers in compose.js read from snapshotWorld(); they never touch the dashboard state directly.
+ */
 function classOf(n) {
   n = n.toLowerCase();
   if (/gold/.test(n)) return 2;
@@ -2207,24 +2318,8 @@ const monthLabel = (monthsFromNow) => {
 const classValue = (i) => HD[i].reduce((sum, h) => sum + h[1], 0) * 1e5;
 const totalValue = () => HD.reduce((sum, c, i) => sum + classValue(i), 0);
 const span = (months) => (months < 24 ? Math.round(months) + ' months' : (months / 12).toFixed(1) + ' years');
-const percent = (x) => (x < 10 ? x.toFixed(1) : Math.round(x)) + '%';
+const percent = (x) => (x < 10 ? String(+x.toFixed(1)) : Math.round(x)) + '%';
 const plural = (n, word) => n + ' ' + word + (n == 1 ? '' : 's');
-const classMatch = (s) =>
-  /\bequit|\bstocks?\b|\bshares?\b/.test(s)
-    ? 0
-    : /\bdebt|\bbonds?\b/.test(s)
-      ? 1
-      : /\bgold/.test(s)
-        ? 2
-        : /international|abroad|overseas|foreign|outside india|\bus\b|global/.test(s)
-          ? 3
-          : /\bcash|savings account|liquid/.test(s)
-            ? 4
-            : -1;
-const goalMatch = (s) => {
-  for (const [re, i] of GK) if (re.test(s)) return i;
-  return -1;
-};
 function soon(amt) {
   const m = amt / GOAL_PLAN.Home.monthly;
   if (m < 1) return plural(Math.max(1, Math.round(m * 4.3)), 'week');
@@ -2246,6 +2341,224 @@ function goalSnapshot(gi) {
   return { g, plan, remaining, pct: g[3], months: monthsToFinish(gi, plan.monthly) };
 }
 
+const sumOf = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
+
+function snapshotWorld() {
+  const classes = AL.map((a, i) => {
+    const funds = HD[i].map((h) => ({ name: h[0], value: h[1] * 1e5, cls: i }));
+    return { i, name: a[0], funds, value: sumOf(funds, (f) => f.value), gain: CLASS_GAINS[a[0]] || 0 };
+  });
+  const total = sumOf(classes, (c) => c.value);
+  classes.forEach((c) => (c.share = (c.value / total) * 100));
+  const goals = GL.map((g, i) => {
+    const plan = GOAL_PLAN[g[0]];
+    return {
+      i,
+      name: g[0],
+      current: GC[i] * 1e5,
+      target: GT[i] * 1e5,
+      remaining: Math.max(GT[i] - GC[i], 0) * 1e5,
+      progress: g[3],
+      monthly: plan.monthly,
+      needed: plan.needed,
+      deadline: plan.deadline,
+      funds: g[5].map((h) => ({ name: h[0], value: h[1] * 1e5, cls: classOf(h[0]) })),
+      months: monthsToFinish(i, plan.monthly),
+    };
+  });
+  return { total, invested: ST.inv, classes, goals, monthly: MONTHLY_INVESTING };
+}
+
+/* Scenario effects: each takes the world and returns a changed copy. Add a new "what if" by adding one here. */
+const SCENARIO_EFFECTS = {
+  // Shares fall by pct in the given asset classes. Goals lose the part of their money held in those classes.
+  fall(world, { pct, classes = [0, 3] }) {
+    const w = JSON.parse(JSON.stringify(world));
+    w.classes.forEach((c) => {
+      if (!classes.includes(c.i)) return;
+      c.funds.forEach((f) => (f.value *= 1 - pct / 100));
+      c.value = sumOf(c.funds, (f) => f.value);
+    });
+    w.goals.forEach((g) => {
+      const lost = sumOf(
+        g.funds.filter((f) => classes.includes(f.cls)),
+        (f) => (f.value * pct) / 100,
+      );
+      g.lost = lost;
+      g.current -= lost;
+      g.progress = Math.round((g.current / g.target) * 100);
+    });
+    w.total = sumOf(w.classes, (c) => c.value);
+    w.classes.forEach((c) => (c.share = (c.value / w.total) * 100));
+    return w;
+  },
+  // A one-off amount goes into an asset class.
+  lumpIntoClass(world, { amount, cls }) {
+    const w = JSON.parse(JSON.stringify(world));
+    w.classes[cls].value += amount;
+    w.classes[cls].funds[0].value += amount;
+    w.total += amount;
+    w.classes.forEach((c) => (c.share = (c.value / w.total) * 100));
+    return w;
+  },
+};
+const applyScenario = (world, type, params) =>
+  SCENARIO_EFFECTS[type] ? SCENARIO_EFFECTS[type](world, params) : world;
+
+// ---- js/understand.js
+/*
+ * Step 1 of answering: read a question into a frame.
+ *   subject   { type: 'goal' | 'class' | 'fund' | 'portfolio', i, ... }  what it is about
+ *   ask       'status' | 'gain' | 'share' | ...                           what the person wants to know
+ *   scenario  { type: 'skip' | 'fall' | 'addMonthly' | ..., ...params }   an optional "what if"
+ * Cues come from lexicon.js and entities come from the portfolio itself, so a new fund or goal is
+ * recognised automatically. Short follow-ups inherit whatever they leave out from the previous frame.
+ */
+function entitiesIn(s) {
+  const goals = LEXICON.goals.filter(([re]) => re.test(s)).map(([, i]) => i);
+  const classes = LEXICON.classes.filter(([re]) => re.test(s)).map(([, i]) => i);
+  const funds = [];
+  HD.forEach((c, ci) =>
+    c.forEach((h) => {
+      const full = h[0].toLowerCase(),
+        words = full.split(' ');
+      const names = [full, full.replace(/ (index )?fund$| etf$/, ''), words.slice(0, 2).join(' ')].filter(
+        (n) => n.length > 5,
+      );
+      if (names.some((n) => s.includes(n))) funds.push({ ci, name: h[0] });
+    }),
+  );
+  return { goals, classes, funds };
+}
+
+function scoreAsk(s) {
+  const scores = {};
+  for (const [ask, cues] of Object.entries(LEXICON.asks)) {
+    const total = cues.reduce((sum, [re, weight]) => sum + (re.test(s) ? weight : 0), 0);
+    if (total) scores[ask] = total;
+  }
+  let best = null;
+  for (const ask of LEXICON.askPriority) if (scores[ask] && (!best || scores[ask] > scores[best])) best = ask;
+  return { best, scores };
+}
+
+function detectScenario(s, nums, ents) {
+  const L = LEXICON.scenarios,
+    { A, Y, months, pct } = nums;
+  const amount = A.find((x) => x >= 500 && x <= 5e7);
+  if (L.withdraw.test(s)) return { type: 'withdraw', amount: A[0] };
+  if (L.fall.test(s) && L.fallContext.test(s)) return { type: 'fall', pct: pct || 10 };
+  if (L.skip.test(s) && (months || !A.length || /invest|sip|contribut/.test(s)))
+    return { type: 'skip', months: months || 1, amount: amount };
+  if (
+    A.length &&
+    Y > 0 &&
+    Y <= 40 &&
+    (L.plan.test(s) || s.split(/\s+/).length <= 9) &&
+    !/invest|put|add|deposit/.test(s)
+  )
+    return { type: 'plan', amount: Math.max(...A), years: Y };
+  if (!Y && A.some((x) => x > ST.cur * 1.05) && L.portfolioTarget.test(s))
+    return { type: 'portfolioTarget', amount: A.find((x) => x > ST.cur * 1.05) };
+  if (amount && L.monthly.test(s) && L.addMore.test(s)) return { type: 'addMonthly', amount };
+  if (amount && L.lump.test(s)) return { type: 'lump', amount };
+  if (L.plan.test(s) && /corpus|education|tuition|college|wedding|down ?payment|save (up )?for/.test(s))
+    return { type: 'plan', amount: A.length ? Math.max(...A) : 0, years: Y };
+  return null;
+}
+
+function pickSubject(ents) {
+  if (ents.funds.length)
+    return { type: 'fund', ci: ents.funds[0].ci, name: ents.funds[0].name, all: ents.funds };
+  if (ents.goals.length) return { type: 'goal', i: ents.goals[0], all: ents.goals };
+  if (ents.classes.length) return { type: 'class', i: ents.classes[0], all: ents.classes };
+  return null;
+}
+
+// Put a new number into the slot the previous scenario was waiting on.
+function mergeScenario(prev, nums) {
+  const next = Object.assign({}, prev),
+    { A, Y, months, pct } = nums,
+    amount = A.find((x) => x >= 500);
+  if (prev.type == 'skip') {
+    if (months) next.months = months;
+    else if (amount) next.amount = amount;
+  } else if (prev.type == 'fall') {
+    if (pct) next.pct = pct;
+  } else if (prev.type == 'plan') {
+    if (amount) next.amount = amount;
+    if (Y) next.years = Y;
+  } else if (amount) next.amount = amount;
+  return next;
+}
+
+function understand(q, prev) {
+  const s = q.toLowerCase(),
+    A = amts(q),
+    Y = yrsOf(q);
+  const nums = {
+    A,
+    Y,
+    months: +((/(\d+)\s?months?/.exec(s) || [])[1] || 0),
+    pct: +((/(\d+(?:\.\d+)?)\s?%/.exec(s) || [])[1] || 0),
+  };
+  const ents = entitiesIn(s);
+  let scenario = detectScenario(s, nums, ents),
+    subject = pickSubject(ents);
+  const { best, scores } = scoreAsk(s);
+  let ask = best;
+  if (ask == 'compare' && !(subject && subject.all && subject.all.length > 1))
+    ask = LEXICON.askPriority.find((a) => a != 'compare' && scores[a]) || null;
+  const strongRank =
+    /biggest|largest|top\b|best|worst|smallest|least|most|highest|lowest|closest|furthest/.test(s);
+  if (ask == 'rank' && subject && !strongRank && !(subject.all && subject.all.length > 1))
+    ask = scores.status ? 'status' : null;
+  const words = s.trim().split(/\s+/).length,
+    hasNumber = A.length || nums.months || nums.pct || Y;
+  const followUp =
+    !!prev &&
+    words <= 8 &&
+    (LEXICON.followUpStarts.test(s) ||
+      (!ask && !scenario && (hasNumber || subject)) ||
+      (!subject && /\b(it|that|this|there|same|them)\b/.test(s)));
+  let inherited = false;
+  if (followUp) {
+    if (!subject && prev.subject) {
+      subject = prev.subject;
+      inherited = true;
+    }
+    if (!scenario && prev.scenario && (hasNumber || subject !== prev.subject)) {
+      scenario = mergeScenario(prev.scenario, nums);
+      inherited = true;
+    } else if (scenario && prev.scenario && scenario.type == prev.scenario.type)
+      scenario = Object.assign({}, prev.scenario, scenario);
+    if (!ask && !scenario && prev.ask) {
+      ask = prev.ask == 'rank' && subject !== prev.subject ? 'status' : prev.ask;
+      inherited = true;
+    }
+  } else if (scenario && prev && prev.scenario && scenario.type == 'plan' && prev.scenario.type == 'plan') {
+    scenario = Object.assign({}, prev.scenario, scenario);
+  }
+  if (
+    scenario &&
+    scenario.type == 'plan' &&
+    !subject &&
+    prev &&
+    prev.subject &&
+    prev.subject.type == 'goal'
+  ) {
+    subject = prev.subject;
+    inherited = true;
+  }
+  return { q, s, ask, scores, subject, scenario, ents, nums, inherited };
+}
+
+// ---- js/compose.js
+/*
+ * Step 3 of answering: templates. Each renderer turns a result into the short answer shape
+ * { a: answer, fact: the consequence, nx: what next, why: detail rows, vis: infographic, r: related }.
+ * Renderers read the portfolio through snapshotWorld() and the plan data, never from the question text.
+ */
 /* ---- Computed answers (all reflect anything the person told the product) ---- */
 function adviceAnswer(q) {
   return {
@@ -2641,9 +2954,8 @@ function fundAnswer(q, s) {
   };
 }
 
-function marketFallAnswer(q, s) {
-  const m = /(\d+(?:\.\d+)?)\s?%/.exec(s),
-    fall = Math.min(Math.max(m ? +m[1] : 10, 1), 60);
+function marketFallAnswer(q, pct) {
+  const fall = Math.min(Math.max(pct || 10, 1), 60);
   const eq = classValue(0),
     intl = classValue(3),
     loss = ((eq + intl) * fall) / 100,
@@ -2828,166 +3140,440 @@ function productAskAnswer(q) {
   });
 }
 
-/* ---- Matching ---- */
-const WRITTEN_KEYWORDS = [
-  [/gold/, 'al2'],
-  [/concentrat|diversif|too much in|depend/, 'al1'],
-  [/(made|earned|profit|return|gain)/, 'ov1'],
-  [/behind|on track|attention/, 'go1'],
-  [/what changed|recent|skipp/, 'ac1'],
-  [/grow|slow|perform/, 'pf1'],
-  [/contribut|biggest difference|best (fund|perform)/, 'pf2'],
-];
-
-function matchQuestion(q, k, prev) {
-  const s = q.toLowerCase(),
-    A = amts(q),
-    Y = yrsOf(q),
-    words = s.trim().split(/\s+/).length;
-  const gi = goalMatch(s),
-    ci = classMatch(s),
-    monthly = /a month|per month|monthly|each month|\/month|every month/.test(s);
-  if (
-    /rebalanc|book (some |the )?profit|\bsell\b|\bexit\b|should i (buy|switch|redeem|reduce|increase)|what should i (buy|sell|switch)/.test(
-      s,
-    )
-  )
-    return adviceAnswer(q);
-  if (/withdraw|redeem|\bpull|take out|liquidat|cash out|come from/.test(s)) return withdrawAnswer(q, A);
-  if (
-    /(fall|drop|crash|decline|correction|plunge|tank)/.test(s) &&
-    /(market|shares?|stocks?|equity|nifty|sensex|\d\s?%)/.test(s)
-  )
-    return marketFallAnswer(q, s);
-  if (
-    gi >= 0 &&
-    ((/skip|miss|pause|stop|delay/.test(s) && /month/.test(s)) ||
-      (/what if|add|increase|extra|more|raise/.test(s) && monthly))
-  ) {
-    const r = goalWhatIfAnswer(q, gi, s, A);
-    if (r) return r;
-  }
-  if (
-    gi < 0 &&
-    /\b(don'?t|do not|not|skip|miss|stop|without|pause|no)\b[^.?]*\b(invest|sip|contribut|put|deposit|saving)/.test(
-      s,
-    ) &&
-    /month/.test(s)
-  )
-    return skipContributionAnswer(q, s, A);
-  if (/inflation|purchasing power|real value|today'?s (money|terms|rupees)/.test(s))
-    return inflationAnswer(q);
-  if (
-    gi >= 0 &&
-    /will i|can i|am i|how (is|are)|when|reach|on track|finish|complete|status|progress|doing|enough|ahead|behind|time/.test(
-      s,
-    ) &&
-    !(A.length && /invest|put|add|deposit/.test(s) && !monthly)
-  )
-    return goalStatusAnswer(q, gi);
-  if (
-    /(how much|what).*(invest|put|save|sip).*(month|each|every)|monthly (sip|investment|saving)|my sip/.test(
-      s,
-    )
-  )
-    return monthlyInvestingAnswer(q);
-  const target = A.find((x) => x > ST.cur * 1.05);
-  if (target && !Y && /portfolio|reach|hit|worth|become|grow|cross|get to/.test(s)) {
-    const r = portfolioTargetAnswer(q, target);
-    if (r) return r;
-  }
-  if (
-    /total|how much (do i have|am i worth)|worth|net worth|portfolio value|current value/.test(s) &&
-    !/goal/.test(s) &&
-    ci < 0
-  )
-    return totalAnswer(q);
-  const fa = fundAnswer(q, s);
-  if (fa) return fa;
-  if (ci >= 0 && !/why|how come|reason|concentrat|diversif|too much|depend|slow|flat/.test(s))
-    return classAnswer(q, ci);
-  const planWords =
-    /corpus|education|tuition|college|wedding|down ?payment|save (up )?for|goal|reach|build|create/.test(s);
-  const standalonePlan =
-    A.length && Y > 0 && words <= 9 && !/invest|put|add|deposit|skip|miss|withdraw|market|fall/.test(s);
-  if ((planWords || standalonePlan) && A.length && Y > 0 && Y <= 40) {
-    const withGoal =
-      gi >= 0
-        ? gi
-        : prev && prev.gi >= 0 && /goal|target|instead|make it|change/.test(s)
-          ? prev.gi
-          : prev && prev.gi >= 0 && standalonePlan && !planWords
-            ? prev.gi
-            : -1;
-    return goalPlanAnswer(q, Math.max(...A), Y, withGoal);
-  }
-  if (
-    /(best|top|good|right) (investment|fund|stock|etf|option)|which (fund|stock|investment|etf)s? (should|to|is)|what should i (invest|buy|put)/.test(
-      s,
-    )
-  )
-    return productAskAnswer(q);
-  if (
-    /(where|how|what|which).*(invest|put|park|deploy)|extra money|spare money|bonus|windfall|lump ?sum|if i (have|get|invest)/.test(
-      s,
-    )
-  )
-    return newMoneyAnswer(q, A);
-  for (const [re, key] of WRITTEN_KEYWORDS)
-    if (re.test(s)) return Object.assign({}, ANS[key], { q, intent: 'matched:' + key, sec: SEC[key] });
-  if (planWords) return Object.assign(needMoreAnswer(q, A, Y), { sec: 'My Goals' });
-  if (gi >= 0) return goalStatusAnswer(q, gi);
-  if (ci >= 0) return classAnswer(q, ci);
-  return SIMPLE(q, k, "I can't answer that one yet, but I've noted it down. Try one of these.", 'none');
+/* ---- Generic renderers: they work for any goal, asset class or fund, so new questions need no new code ---- */
+function goalMetricAnswer(q, gi, ask) {
+  const r = goalStatusAnswer(q, gi),
+    g = snapshotWorld().goals[gi];
+  if (g.name == 'Retirement' || !ask) return r;
+  const finish = monthLabel(g.months);
+  if (ask == 'needed')
+    r.a = `${g.name} needs ${fmt(g.needed)} a month for ${g.deadline}. You save ${fmt(g.monthly)}.`;
+  else if (ask == 'finish') r.a = `${g.name} finishes around ${finish}; the target date is ${g.deadline}.`;
+  else if (ask == 'value') r.a = `${g.name} has ${fmtL(g.current)} of ${fmtL(g.target)}: ${g.progress}%.`;
+  return r;
 }
 
-// Follow-ups that lean on the previous answer: "30L in 5 years", "7000 instead", "and for Travel?", "what about 3 months".
-function followUp(q, prev) {
-  if (!prev) return null;
-  const s = q.toLowerCase(),
-    A = amts(q),
-    Y = yrsOf(q),
-    gi = goalMatch(s),
-    months = (/(\d+)\s?months?/.exec(s) || [])[1],
-    pctMatch = /(\d+(?:\.\d+)?)\s?%/.exec(s);
-  if (prev.intent == 'needmore' && (A.length || Y)) {
-    const target = A.length ? Math.max(...A) : prev.A && prev.A.length ? Math.max(...prev.A) : 0,
-      years = Y || prev.Y || 0;
-    return target && years
-      ? goalPlanAnswer(q, target, years, prev.gi >= 0 ? prev.gi : -1)
-      : needMoreAnswer(q, A.length ? A : prev.A || [], years);
+function goalFallAnswer(q, gi, pct) {
+  const w = snapshotWorld(),
+    after = applyScenario(w, 'fall', { pct }),
+    g = w.goals[gi],
+    g2 = after.goals[gi];
+  const exposed = g.funds.filter((f) => [0, 3].includes(f.cls)).reduce((s, f) => s + f.value, 0),
+    share = g.current ? (exposed / g.current) * 100 : 0;
+  return {
+    q,
+    intent: 'goalfall',
+    sec: 'My Goals',
+    a:
+      g2.lost > 1
+        ? `A ${pct}% fall in shares would take ${g.name} down by about ${fmtL(g2.lost)}, from ${g.progress}% to ${g2.progress}% funded.`
+        : `A ${pct}% fall in shares would barely touch ${g.name}.`,
+    fact:
+      share < 1
+        ? `${g.name} holds almost nothing that moves with shares.`
+        : `${Math.round(share)}% of ${g.name} sits in Equity or international funds.`,
+    nx:
+      g.name == 'Home' || g.name == 'Retirement'
+        ? 'There are years to recover, but a fall near the date would hurt. This is an illustration, not a forecast.'
+        : 'Goals this close to their date are mostly in Debt and Cash for exactly this reason.',
+    why: [
+      ['Funded now', `${fmtL(g.current)} · ${g.progress}%`],
+      ['Funded after the fall', `${fmtL(g2.current)} · ${g2.progress}%`],
+      ['Money in shares', fmtL(exposed)],
+    ],
+    vis: ['progress', { goals: [gi] }],
+    r: ['go1', 'al1', 'hw'],
+    hi: ['#g' + gi],
+  };
+}
+
+function goalLumpAnswer(q, gi, amount) {
+  const w = snapshotWorld(),
+    g = w.goals[gi];
+  if (g.name == 'Retirement') return retirementAnswer(q, gi, 0);
+  const faster = Math.max(
+    g.months - (monthsToFinish(gi, g.monthly) * Math.max(g.remaining - amount, 0)) / Math.max(g.remaining, 1),
+    0,
+  );
+  return {
+    q,
+    intent: 'goallump',
+    sec: 'My Goals',
+    a: `${fmt(amount)} in ${g.name} brings it ${plural(Math.max(Math.round(faster), faster > 0.2 ? 1 : 0), 'month')} closer: ${percent(((g.current + amount) / g.target) * 100)} funded.`,
+    fact: `It is ${g.progress}% funded today and finishes around ${monthLabel(g.months)}.`,
+    nx: 'Preview it to see the whole dashboard change.',
+    why: [
+      ['Now', `${fmtL(g.current)} · ${g.progress}%`],
+      ['After', `${fmtL(g.current + amount)} · ${percent(((g.current + amount) / g.target) * 100)}`],
+    ],
+    vis: ['progress', { goals: [gi] }],
+    acts: [{ l: `Preview ${fmt(amount)} in ${g.name}`, gi, amt: amount }],
+    r: ['go1', 'hm', 'dl'],
+    hi: ['#g' + gi],
+  };
+}
+
+function classLumpAnswer(q, ci, amount) {
+  const w = snapshotWorld(),
+    after = applyScenario(w, 'lumpIntoClass', { amount, cls: ci }),
+    c = w.classes[ci],
+    c2 = after.classes[ci];
+  return {
+    q,
+    intent: 'classlump',
+    sec: 'Where My Money Is',
+    a: `Putting ${fmt(amount)} into ${c.name} takes it from ${percent(c.share)} to ${percent(c2.share)} of your portfolio.`,
+    fact: `The other slices shrink a little to make room, with no money sold.`,
+    nx:
+      ci == 2
+        ? 'Gold is already your fastest-growing slice.'
+        : 'Check it against the goals that money is meant for.',
+    why: [
+      [`${c.name} now`, `${fmtL(c.value)} · ${percent(c.share)}`],
+      [`${c.name} after`, `${fmtL(c2.value)} · ${percent(c2.share)}`],
+    ],
+    vis: ['hold', { i: ci }],
+    r: ['al1', 'go2', 'ov2'],
+    hi: ['#sg' + ci],
+  };
+}
+
+function classGainAnswer(q, ci) {
+  const w = snapshotWorld(),
+    c = w.classes[ci],
+    all = sumOf(w.classes, (x) => x.gain);
+  return {
+    q,
+    intent: 'classgain',
+    sec: 'Portfolio Journey',
+    a: c.gain
+      ? `${c.name} has added about ${fmtL(c.gain)} over 12 months.`
+      : `${c.name} hasn't added anything measurable: it is there for safety, not growth.`,
+    fact: c.gain
+      ? `That is ${Math.round((c.gain / all) * 100)}% of your total gain of ${fmtL(all)}.`
+      : `Your total gain of ${fmtL(all)} came from the other classes.`,
+    nx: c.gain
+      ? 'Compare it with its share of the portfolio to see whether it is pulling its weight.'
+      : 'Cash is your safety net, so this is expected.',
+    why: w.classes.map((x) => [x.name, x.gain ? '+' + fmtL(x.gain) : '–']),
+    vis: ['bars', { rows: w.classes.filter((x) => x.gain).map((x) => [x.name, x.gain]) }],
+    r: ['pf1', 'pf2', 'ov1'],
+    hi: ['#sg' + ci],
+  };
+}
+
+function portfolioMixAnswer(q) {
+  const w = snapshotWorld(),
+    top = w.classes.slice().sort((a, b) => b.value - a.value)[0];
+  return {
+    q,
+    intent: 'mix',
+    sec: 'Where My Money Is',
+    a: `${top.name} is your largest slice at ${percent(top.share)}.`,
+    fact: w.classes.map((c) => `${c.name} ${percent(c.share)}`).join(', ') + '.',
+    nx: 'Tap a slice to see the funds inside it.',
+    why: w.classes.map((c) => [c.name, `${fmtL(c.value)} · ${percent(c.share)}`]),
+    vis: ['bars', { rows: w.classes.map((c) => [c.name, c.value]) }],
+    r: ['al1', 'al2', 'ov2'],
+    hi: ['#sg' + top.i],
+  };
+}
+
+// Ranking: "biggest holding", "closest goal to done", "which asset class made the most".
+function rankAnswer(q, s, subject) {
+  const w = snapshotWorld(),
+    asc = /smallest|least|lowest|worst|fewest/.test(s);
+  const type = /\bgoals?\b|closest|furthest|behind|attention/.test(s)
+    ? 'goal'
+    : /asset class|class(es)?\b|type of invest/.test(s)
+      ? 'class'
+      : subject && subject.type == 'goal'
+        ? 'goal'
+        : 'fund';
+  const metric =
+    /made|gain|earn|return|grew|growth|perform|best|worst/.test(s) && type != 'goal'
+      ? 'gain'
+      : type == 'goal'
+        ? /closest|done|complete|progress|ahead/.test(s)
+          ? 'progress'
+          : /smallest|biggest|largest|target/.test(s)
+            ? 'target'
+            : 'gap'
+        : 'value';
+  let items;
+  if (type == 'goal')
+    items = w.goals.map((g) => ({
+      name: g.name,
+      v:
+        metric == 'progress'
+          ? g.progress
+          : metric == 'target'
+            ? g.target
+            : g.name == 'Retirement'
+              ? 0
+              : g.needed - g.monthly,
+      text:
+        metric == 'progress'
+          ? g.progress + '% funded'
+          : metric == 'target'
+            ? fmtL(g.target) + ' target'
+            : g.needed - g.monthly > 0
+              ? fmtR(g.needed - g.monthly) + ' a month short'
+              : 'on pace',
+    }));
+  else if (type == 'class')
+    items = w.classes.map((c) => ({
+      name: c.name,
+      v: metric == 'gain' ? c.gain : c.value,
+      text: metric == 'gain' ? '+' + fmtL(c.gain) : `${fmtL(c.value)} · ${percent(c.share)}`,
+    }));
+  else
+    items = w.classes.flatMap((c) =>
+      c.funds.map((f) => ({
+        name: f.name,
+        v:
+          metric == 'gain'
+            ? parseFloat((FUND_GAINS[f.name] || '').replace(/[^0-9.]/g, '')) * 1e5 || 0
+            : f.value,
+        text:
+          metric == 'gain'
+            ? FUND_GAINS[f.name] || 'no gain figure'
+            : `${fmtL(f.value)} · ${percent((f.value / w.total) * 100)}`,
+      })),
+    );
+  items.sort((a, b) => (asc ? a.v - b.v : b.v - a.v));
+  const first = items[0],
+    label = { goal: 'goal', class: 'asset class', fund: 'holding' }[type];
+  const lead =
+    {
+      progress: `${first.name} is the goal ${asc ? 'furthest from' : 'closest to'} done`,
+      gap: `${first.name} is the goal ${asc ? 'most on pace' : 'furthest behind'}`,
+      gain: `${first.name} ${asc ? 'earned the least' : 'earned the most'}`,
+    }[metric] || `${first.name} is your ${asc ? 'smallest' : 'biggest'} ${label}`;
+  return {
+    q,
+    intent: 'rank',
+    sec: type == 'goal' ? 'My Goals' : 'Where My Money Is',
+    a: `${lead}: ${first.text}.`,
+    fact:
+      items
+        .slice(1, 3)
+        .map((x) => `${x.name}: ${x.text}`)
+        .join('. ') + '.',
+    nx:
+      type == 'goal'
+        ? 'Open a goal card to see the funds behind it.'
+        : 'Tap a slice to see the funds inside it.',
+    why: items.slice(0, 6).map((x) => [x.name, x.text]),
+    vis:
+      type == 'goal'
+        ? ['progress', { goals: items.slice(0, 3).map((x) => w.goals.find((g) => g.name == x.name).i) }]
+        : ['bars', { rows: items.slice(0, 4).map((x) => [x.name, Math.max(x.v, 0)]) }],
+    r: ['go1', 'al1', 'pf2'],
+    hi: type == 'goal' ? ['#g' + w.goals.find((g) => g.name == first.name).i] : [],
+  };
+}
+
+// Compare two goals, asset classes or funds side by side.
+function compareAnswer(q, subject) {
+  const w = snapshotWorld(),
+    ids = subject.all.slice(0, 2);
+  if (subject.type == 'goal') {
+    const [a, b] = ids.map((i) => w.goals[i]);
+    return {
+      q,
+      intent: 'compare',
+      sec: 'My Goals',
+      a: `${a.progress >= b.progress ? a.name : b.name} is further along: ${a.name} ${a.progress}%, ${b.name} ${b.progress}%.`,
+      fact: `${a.name} finishes around ${a.monthly ? monthLabel(a.months) : a.deadline}; ${b.name} around ${b.monthly ? monthLabel(b.months) : b.deadline}.`,
+      nx: 'The one with the nearer date has less room for a missed month.',
+      why: [
+        ['Saved', `${a.name} ${fmtL(a.current)} · ${b.name} ${fmtL(b.current)}`],
+        ['Target', `${fmtL(a.target)} · ${fmtL(b.target)}`],
+        ['Monthly saving', `${fmt(a.monthly)} · ${fmt(b.monthly)}`],
+      ],
+      vis: ['progress', { goals: ids }],
+      r: ['go1', 'hw', 'hm'],
+      hi: ids.map((i) => '#g' + i),
+    };
   }
-  if (prev.intent == 'goalwhatif' && gi >= 0)
-    return goalWhatIfAnswer(
-      q,
-      gi,
-      prev.skip ? `skip ${prev.months} months` : 'add monthly',
-      prev.skip ? [] : [prev.extra],
+  const [a, b] =
+    subject.type == 'class'
+      ? ids.map((i) => w.classes[i])
+      : ids.map((x) => ({
+          name: x.name,
+          value: HD[x.ci].find((h) => h[0] == x.name)[1] * 1e5,
+          share: 0,
+          gain: 0,
+        }));
+  subject.type == 'fund' && [a, b].forEach((x) => (x.share = (x.value / w.total) * 100));
+  const bigger = a.value >= b.value ? a : b,
+    smaller = bigger === a ? b : a;
+  return {
+    q,
+    intent: 'compare',
+    sec: 'Where My Money Is',
+    a: `${bigger.name} is bigger: ${fmtL(bigger.value)} (${percent(bigger.share)}) against ${fmtL(smaller.value)} (${percent(smaller.share)}) in ${smaller.name}.`,
+    fact: `${bigger.name} is ${(bigger.value / Math.max(smaller.value, 1)).toFixed(1)}× the size of ${smaller.name}.`,
+    nx: 'Size is not the same as contribution: ask what each has earned.',
+    why: [
+      [a.name, `${fmtL(a.value)} · ${percent(a.share)}`],
+      [b.name, `${fmtL(b.value)} · ${percent(b.share)}`],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          [a.name, a.value],
+          [b.name, b.value],
+        ],
+      },
+    ],
+    r: ['pf2', 'al1', 'pf1'],
+    hi: [],
+  };
+}
+
+// "Why" questions are explained by the written answer registered for that subject in LEXICON.explainers.
+function explainAnswer(q, subject) {
+  const table = LEXICON.explainers,
+    key =
+      subject && subject.type != 'fund' && subject.type != 'portfolio'
+        ? table[subject.type][subject.i]
+        : subject && subject.type == 'portfolio'
+          ? table.portfolio
+          : table.portfolio;
+  return key ? Object.assign({}, ANS[key], { q, intent: 'explain:' + key, sec: SEC[key] }) : null;
+}
+
+// The most useful short answer about a subject when the person did not say what they want to know.
+function describeAnswer(q, subject) {
+  if (subject.type == 'goal') return goalStatusAnswer(q, subject.i);
+  if (subject.type == 'class') return classAnswer(q, subject.i);
+  if (subject.type == 'fund') return fundAnswer(q, subject.name.toLowerCase());
+  return totalAnswer(q);
+}
+
+// ---- js/questionEngine.js
+/*
+ * The answering pipeline for any question, with no hardcoded question list:
+ *   1. understand.js   reads the question into a frame { subject, ask, scenario } using lexicon.js
+ *   2. world.js        models the live portfolio and applies "what if" changes
+ *   3. compose.js      renders the short answer for that frame
+ * Questions that are nearly identical to a written answer in answers.js reuse that wording.
+ * Anything the pipeline cannot place is logged with its frame, so the lexicon can be extended from real usage.
+ */
+const CONVO = { last: null };
+
+// Closest written answer by word overlap. Only used when the match is very close.
+function nearestWritten(q) {
+  const toks = (t) =>
+    new Set(
+      t
+        .toLowerCase()
+        .replace(/[^a-z0-9₹ ]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w && !LEXICON.stopwords.includes(w)),
     );
-  if ((prev.intent == 'goalwhatif' || prev.intent == 'goalstatus') && prev.gi >= 0 && (A.length || months))
-    return goalWhatIfAnswer(
-      q,
-      prev.gi,
-      prev.skip || (months && !A.length) ? `skip ${months || prev.months} months` : 'add monthly',
-      A,
-    );
-  if (prev.intent == 'goalplan' && (A.length || Y))
-    return goalPlanAnswer(q, A.length ? Math.max(...A) : prev.T, Y || prev.Y, prev.gi);
-  if (prev.intent == 'newmoney' && A.length) return newMoneyAnswer(q, A);
-  if (prev.intent == 'withdraw' && A.length) return withdrawAnswer(q, A);
-  if (prev.intent == 'marketfall' && pctMatch) return marketFallAnswer(q, s);
-  if (prev.intent == 'skipcontribution' && (A.length || months))
-    return skipContributionAnswer(q, `${months || prev.months} months`, A.length ? A : [prev.amt]);
+  const mine = toks(q);
+  let best = null,
+    bestScore = 0;
+  for (const [key, a] of Object.entries(ANS)) {
+    const theirs = toks(a.q),
+      common = [...mine].filter((w) => theirs.has(w)).length,
+      score = common / (mine.size + theirs.size - common || 1);
+    if (score > bestScore) {
+      best = key;
+      bestScore = score;
+    }
+  }
+  return bestScore >= 0.6 ? best : null;
+}
+
+function answerScenario(q, f) {
+  const sc = f.scenario,
+    sub = f.subject,
+    gi = sub && sub.type == 'goal' ? sub.i : -1;
+  switch (sc.type) {
+    case 'withdraw':
+      return withdrawAnswer(q, sc.amount ? [sc.amount] : []);
+    case 'fall':
+      return gi >= 0 ? goalFallAnswer(q, gi, sc.pct) : marketFallAnswer(q, sc.pct);
+    case 'skip':
+      if (gi >= 0 && GL[gi][0] != 'Retirement')
+        return goalWhatIfAnswer(q, gi, `skip ${sc.months || 1} months`, []);
+      return skipContributionAnswer(q, `${sc.months || 1} months`, sc.amount ? [sc.amount] : []);
+    case 'addMonthly':
+      return goalWhatIfAnswer(q, gi >= 0 ? gi : 2, 'add monthly', [sc.amount]);
+    case 'lump':
+      if (gi >= 0) return goalLumpAnswer(q, gi, sc.amount);
+      if (sub && sub.type == 'class') return classLumpAnswer(q, sub.i, sc.amount);
+      return newMoneyAnswer(q, [sc.amount]);
+    case 'plan': {
+      const gGoal = gi >= 0 ? gi : -1;
+      return sc.amount && sc.years
+        ? goalPlanAnswer(q, sc.amount, sc.years, gGoal)
+        : needMoreAnswer(q, sc.amount ? [sc.amount] : [], sc.years || 0);
+    }
+    case 'portfolioTarget':
+      return portfolioTargetAnswer(q, sc.amount);
+  }
   return null;
 }
 
-/* ---- Conversation memory: the last answer decides how a short follow-up is read ---- */
-const CONVO = { last: null };
+function answerAsk(q, f) {
+  const sub = f.subject,
+    ask = f.ask;
+  if (ask == 'inflation') return inflationAnswer(q);
+  if (ask == 'monthly') return monthlyInvestingAnswer(q);
+  if (ask == 'compare' && sub && sub.all && sub.all.length > 1) return compareAnswer(q, sub);
+  if (ask == 'rank') return rankAnswer(q, f.s, sub);
+  if (ask == 'why') return explainAnswer(q, sub);
+  if (ask == 'advice') {
+    if (sub && sub.type == 'class' && sub.i != 2)
+      return Object.assign(describeAnswer(q, sub), {
+        a: "I won't tell you to buy or sell. Here's where it stands.",
+        fact: classAnswer(q, sub.i).a,
+      });
+    return sub && sub.type == 'class' ? adviceAnswer(q) : productAskAnswer(q);
+  }
+  if (!sub) {
+    if (ask == 'total') return totalAnswer(q);
+    if (ask == 'gain') return Object.assign({}, ANS.ov1, { q, intent: 'matched:ov1', sec: SEC.ov1 });
+    if (ask == 'status') return Object.assign({}, ANS.go1, { q, intent: 'matched:go1', sec: SEC.go1 });
+    if (ask == 'share' || ask == 'list' || ask == 'value') return portfolioMixAnswer(q);
+    return null;
+  }
+  if (sub.type == 'goal') return goalMetricAnswer(q, sub.i, ask);
+  if (sub.type == 'class')
+    return ask == 'gain' || (ask == 'status' && /doing|perform/.test(f.s))
+      ? classGainAnswer(q, sub.i)
+      : classAnswer(q, sub.i);
+  return describeAnswer(q, sub);
+}
+
+// What the logs keep about a question, so unanswered ones show what the lexicon is missing.
+const frameDebug = (f) => ({
+  ask: f.ask,
+  subject: f.subject ? f.subject.type : null,
+  scenario: f.scenario ? f.scenario.type : null,
+  scores: f.scores,
+});
+
 function gen(q, k) {
-  const prev = CONVO.last;
-  let r = matchQuestion(q, k, prev);
-  if (r.intent == 'none' || r.intent == 'needmore') r = followUp(q, prev) || r;
-  if (r.intent != 'none') CONVO.last = Object.assign({ intent: r.intent }, r.ctx || {});
+  const f = understand(q, CONVO.last);
+  let r = null;
+  const near = !f.scenario && !f.subject ? nearestWritten(q) : null;
+  if (near) r = Object.assign({}, ANS[near], { q, intent: 'matched:' + near, sec: SEC[near] });
+  if (!r && f.scenario) r = answerScenario(q, f);
+  if (!r) r = answerAsk(q, f);
+  if (!r && f.subject) r = describeAnswer(q, f.subject);
+  if (!r) {
+    r = SIMPLE(q, k, "I can't answer that one yet, but I've noted it down. Try one of these.", 'none');
+    r.debug = frameDebug(f);
+  } else {
+    CONVO.last = { subject: f.subject, ask: f.ask, scenario: f.scenario };
+  }
   return r;
 }
 
@@ -3402,6 +3988,7 @@ function openAns(k, custom, sec, rel, obj) {
   const a = obj || ANS[k],
     d = $('#drawer'),
     dc = $('#dc');
+  if (a.intent == 'none') logEvent('Custom Question Unanswered', sec, { o: k, e: custom, m: a.debug || {} });
   dc.querySelectorAll('details.turn').forEach((t) => (t.open = false));
   const turn = document.createElement('details');
   turn.className = 'turn';
@@ -3705,7 +4292,7 @@ function cbMsg(html, chips) {
 function parseUpd(text) {
   const A = amts(text);
   let gi = -1;
-  for (const [re, i] of GK)
+  for (const [re, i] of LEXICON.goals)
     if (re.test(text.toLowerCase())) {
       gi = i;
       break;
