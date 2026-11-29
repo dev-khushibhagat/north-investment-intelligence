@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -155,11 +154,14 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 <script>
 // ---- Firebase: paste your web-app config here. Without apiKey, data is kept in localStorage only.
 const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
+// Optional: paste a Google Apps Script web-app URL here to send all data to a Google Sheet (see collect.gs).
+const COLLECT_URL="";
 let db=null;try{if(FB.apiKey&&window.firebase){firebase.initializeApp(FB);db=firebase.firestore()}}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const LS=k=>{try{return JSON.parse(localStorage.getItem('rq_'+k)||'[]')}catch(e){return[]}};
 function save(col,d,key){let a=LS(col);if(key){a=a.filter(x=>x[key]!==d[key])}a.push(d);try{localStorage.setItem('rq_'+col,JSON.stringify(a))}catch(e){}
+ if(COLLECT_URL){try{fetch(COLLECT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({col,data:d}),keepalive:true}).catch(()=>{})}catch(e){}}
  if(db)db.collection(col).doc(String(d[key||'eventId']||d.participantId||uid())).set(d,{merge:true}).catch(()=>{})}
 let P=null,S=null,dashT=0,firstBub=false,firstInt=false,drawerT=0,idle,ended=false;
 function track(eventType,section='',x={}){if(!S)return;save('events',{eventId:uid(),sessionId:S.sessionId,participantId:P.participantId,timestamp:Date.now(),eventType,section,originalBubble:x.o||null,editedQuestion:x.e||null,timeFromDashboardOpen:dashT?Date.now()-dashT:null,metadata:x.m||{}});resetIdle()}
@@ -308,5 +310,3 @@ const admin0=admin;admin=function(){admin0();adminExtra()};
 addEventListener('hashchange',()=>{if(location.hash=='#admin')admin()});
 if(location.hash=='#admin')admin();else show(1);
 </script></body></html>
-
-</body></html>
