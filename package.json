@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-questions-prototype",
+  "version": "1.0.0",
+  "description": "User-research prototype: understand an investment portfolio by asking questions. Fictional data, not financial advice.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve . -l 8080",
+    "format": "prettier --write \"js/*.js\" css/styles.css",
+    "check": "node scripts/check.js",
+    "test": "node scripts/engine-test.js"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0"
+  }
+}
