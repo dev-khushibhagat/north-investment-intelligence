@@ -1299,6 +1299,83 @@ textarea:focus-visible {
     padding: 16px;
   }
 }
+
+/* ---- Conversation drawer: short turns that fold up ---- */
+.turn {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0 18px;
+}
+.turn > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.turn > summary::-webkit-details-marker {
+  display: none;
+}
+#drawer .turn h3 {
+  font-size: 18px;
+  margin: 4px 0 0;
+}
+#drawer .turn:not([open]) > summary h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.turn .gist {
+  display: none;
+  color: var(--mut);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.turn:not([open]) .gist {
+  display: block;
+}
+.turn:not([open]) > summary small {
+  display: none;
+}
+.turn[open] > summary {
+  margin-bottom: 4px;
+}
+.turn .lay {
+  margin-top: 14px;
+}
+#drawer .turn .ans {
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.fact,
+.next {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.fact small,
+.next small {
+  display: block;
+  font-weight: 600;
+  color: var(--mut);
+  margin-bottom: 2px;
+}
+.turn .vis {
+  padding: 12px;
+}
+.turn .vis svg {
+  max-height: 120px;
+}
+.num summary {
+  cursor: pointer;
+  color: var(--mut);
+  font-size: 13px;
+}
+.num .why {
+  margin-top: 8px;
+}
+.turn .chips {
+  margin-top: 0;
+}
+#drawer .turn:first-child > summary {
+  padding-right: 40px;
+}
 </style>
 </head><body>
 <noscript>This prototype needs JavaScript.</noscript>
@@ -1660,22 +1737,25 @@ const CHANGES = [
 
 // ---- js/answers.js
 /*
- * Every answer the prototype can give. Short keys, in the order the drawer shows them:
- *   q    Question
- *   a    Answer (the direct answer, in plain conversational language)
- *   why  Evidence: [label, value] rows shown under "The numbers"
- *   vis  Supporting data: [visualType, params] drawn under "See it" (see VIS in drawer.js)
- *   nx   Suggested next action
- *   acts Optional preview buttons: { l: label, gi: goal index (-1 = cash), amt: rupees }
- *   r    Related questions: keys of other answers
- *   hi   CSS selectors to highlight on the dashboard while the answer is open
- *   per  Optional [from, to] month range to shade on the journey chart
+ * Every written answer the prototype can give. Keep each one short. Fields, in the order the drawer shows them:
+ *   q     Question
+ *   a     Answer: ONE short sentence
+ *   fact  The consequence or the fact behind it: one short sentence
+ *   nx    Suggested next action: one short sentence
+ *   why   Evidence: [label, value] rows, tucked under "See the numbers"
+ *   vis   Supporting data: [visualType, params], drawn as a small infographic (see VIS in drawer.js)
+ *   acts  Optional preview buttons: { l: label, gi: goal index (-1 = cash), amt: rupees }
+ *   r     Related questions: keys of other answers
+ *   hi    CSS selectors to highlight on the dashboard while the answer is open
+ *   per   Optional [from, to] month range to shade on the journey chart
  * Add a new entry here (and list it in SEC) and the UI picks it up without code changes.
  */
 const ANS = {
   ov1: {
     q: 'How much money have I actually made?',
-    a: "You've made ₹3,72,200 on the ₹14,92,000 you put in. That's 24.9%, and about 60% of it came from Equity.",
+    a: "You've made ₹3.7L on the ₹14.9L you put in: up 24.9%.",
+    fact: 'About 60% of the gain came from Equity, and most of the ₹18.6L is money you added yourself.',
+    nx: 'What you add each month matters as much as the market.',
     why: [
       ['Current value', '₹18,64,200'],
       ['Invested', '₹14,92,000'],
@@ -1695,14 +1775,15 @@ const ANS = {
         ],
       },
     ],
-    nx: 'Most of the ₹18.6L is money you added yourself, so what you put in each month matters as much as what the markets do from here.',
     r: ['pf1', 'pf2', 'ac1'],
     hi: ['#s3 .stat:nth-child(3)'],
     per: [0, 11],
   },
   ov2: {
     q: 'If I suddenly needed ₹2 lakh, where could it come from?',
-    a: "Easily. Your cash covers ₹1.1L right away, and the other ₹0.9L can come out of Debt funds, which land in your account in a day or two. Your Equity wouldn't be touched.",
+    a: 'Easily: ₹1.1L from cash now, the other ₹0.9L from Debt funds in a day or two.',
+    fact: "Your Equity isn't touched, but your cash would end at zero.",
+    nx: 'Top the cash back up when you can.',
     why: [
       ['Cash', '₹1.1L · instant'],
       ['Debt funds', '₹3.4L · 1–2 days'],
@@ -1719,13 +1800,14 @@ const ANS = {
         ],
       },
     ],
-    nx: "That way nothing has to be sold at a bad time. Your cash would be at zero afterwards though, so you'd want to top it up when you can.",
     r: ['al1', 'go1', 'ac1'],
     hi: ['#sg4', '#sg1'],
   },
   al1: {
     q: 'Am I too dependent on one type of investment?',
-    a: "Not really. Equity is the biggest slice at 46%, but it's spread over five funds, and no single fund is more than 14% of everything you own.",
+    a: "Not really. Equity is 46%, but it's spread over five funds.",
+    fact: 'No single fund is above 14%, and a 20% Equity fall would cost about 9% of the whole portfolio.',
+    nx: 'Worth rechecking if one slice keeps growing.',
     why: [
       ['Equity', '46%'],
       ['Debt', '18%'],
@@ -1735,13 +1817,14 @@ const ANS = {
       ['Largest single holding', '14%'],
     ],
     vis: ['hold', { i: 0 }],
-    nx: 'If Equity dropped 20%, your whole portfolio would drop about 9%. The Debt, Gold and international money you hold is what cushions that.',
     r: ['al2', 'pf1', 'ov2'],
     hi: ['#sg0'],
   },
   al2: {
     q: 'Why is Gold taking this much of my portfolio?',
-    a: 'Gold jumped about 9% last quarter while your Equity went nowhere, and you added ₹20,000 to it in July. Together that took it from 14% to 18%.',
+    a: 'Gold rose about 9% last quarter while Equity stayed flat.',
+    fact: 'That, plus ₹20,000 added in July, took it from 14% to 18%. Mostly price, not new money.',
+    nx: 'If Gold eases off, the slice shrinks just as fast.',
     why: [
       ['Gold today', '18%'],
       ['Gold a year ago', '11%'],
@@ -1750,13 +1833,14 @@ const ANS = {
       ['Equity, last quarter', 'About flat'],
     ],
     vis: ['hold', { i: 2 }],
-    nx: 'Most of the move came from the price, not from new money. If Gold eases off, the slice will shrink as quickly as it grew.',
     r: ['pf2', 'ac2', 'al1'],
     hi: ['#sg2'],
   },
   go1: {
     q: 'Which goal needs attention first?',
-    a: "Home. You've got ₹6.8L of ₹25L, so you're 27% of the way there, and at the pace you're saving you'd be about 62% of the way by July 2029.",
+    a: 'Home: 27% funded and behind schedule.',
+    fact: "At ₹11,300 a month you'd reach about 62% by July 2029. It needs ₹18,200.",
+    nx: 'Add about ₹6,900 a month, or move the date out about 18 months.',
     why: [
       ['Current', '₹6.8L'],
       ['Target', '₹25L'],
@@ -1767,30 +1851,32 @@ const ANS = {
       ['Difference', '₹6,900/month'],
     ],
     vis: ['goal', { pace: 0.62 }],
-    nx: "Home is behind schedule. To hit July 2029 you'd need to add about ₹6,900 more each month. If you'd rather keep saving what you do now, moving the date out by about 18 months gets you to the same place.",
     r: ['hw', 'ac1', 'hm', 'dl'],
     hi: ['#g2'],
   },
   go2: {
     q: 'If I invest ₹20,000 today, where would it help the most?',
-    a: "Home. ₹20,000 brings it about two months closer. Emergency would gain more percentage points, but it's already on track, so it doesn't need the help.",
+    a: 'Home. ₹20,000 brings it about two months closer.',
+    fact: "Emergency and Travel would gain more points, but they're already on track.",
+    nx: 'Preview ₹20,000 in Home to see the effect.',
     why: [
       ['Home', '+0.8 pts · about 2 months sooner'],
       ['Emergency', '+3.3 pts · on track'],
       ['Travel', '+10 pts · on track'],
     ],
     vis: ['goal', { pace: 0.64 }],
-    nx: "A one-off ₹20,000 moves Home's date by a couple of months. To close the whole gap you'd need about ₹6,900 more every month. Want to see it in Home?",
-    r: ['go1', 'hm', 'dl'],
-    hi: ['#g2', '#g1'],
     acts: [
       { l: 'Put ₹20,000 in Home', gi: 2, amt: 20000 },
       { l: 'Put ₹20,000 in Travel', gi: 0, amt: 20000 },
     ],
+    r: ['go1', 'hm', 'dl'],
+    hi: ['#g2', '#g1'],
   },
   hw: {
     q: 'How far behind am I?',
-    a: "You're ₹6,900 a month short on Home. At your current pace you'd have around ₹15.5L by July 2029 and reach ₹25L around January 2031.",
+    a: "You're ₹6,900 a month short on Home.",
+    fact: "At your pace you'd have about ₹15.5L by July 2029 and reach ₹25L around January 2031.",
+    nx: 'The gap grows by ₹6,900 every month until something changes.',
     why: [
       ['Pace needed', '₹18,200/month'],
       ['Your pace', '₹11,300/month'],
@@ -1798,40 +1884,43 @@ const ANS = {
       ['Projected finish', 'About Jan 2031'],
     ],
     vis: ['goal', { pace: 0.62 }],
-    nx: 'Until something changes, that gap grows by ₹6,900 every month.',
     r: ['hm', 'dl', 'go1'],
     hi: ['#g2'],
   },
   hm: {
     q: 'How much more would I need monthly?',
-    a: 'About ₹6,900 more a month. That takes Home from ₹11,300 to ₹18,200 and keeps July 2029 on track.',
+    a: 'About ₹6,900 more a month.',
+    fact: 'That takes Home from ₹11,300 to ₹18,200, or ₹82,800 more a year, and keeps July 2029.',
+    nx: 'A smaller increase with a later date also works.',
     why: [
       ['Now', '₹11,300'],
       ['Needed', '₹18,200'],
       ['Increase', '+₹6,900 (61%)'],
     ],
     vis: ['goal', { pace: 1 }],
-    nx: "That's ₹82,800 more a year. If that feels like a lot, a smaller increase with a later date gets you there too. Want to see this month's top-up in Home?",
+    acts: [{ l: 'Add ₹6,900 to Home', gi: 2, amt: 6900 }],
     r: ['dl', 'hw', 'go2'],
     hi: ['#g2'],
-    acts: [{ l: 'Add ₹6,900 to Home', gi: 2, amt: 6900 }],
   },
   dl: {
     q: 'What happens if I delay the goal?',
-    a: 'If you keep saving ₹11,300 a month, Home lands around January 2031, about 18 months later than planned.',
+    a: 'Home slips to about January 2031, 18 months late.',
+    fact: 'At ₹11,300 a month the money arrives later, not less.',
+    nx: 'Trade money for time: save more, or accept the later date.',
     why: [
       ['Current target', 'July 2029'],
       ['At ₹11,300/month', 'About Jan 2031'],
       ['Delay', 'About 18 months'],
     ],
     vis: ['goal', { pace: 0.62 }],
-    nx: 'You can trade money for time here: save more each month and keep the date, or keep the amount and take the later date.',
     r: ['hm', 'hw', 'go1'],
     hi: ['#g2'],
   },
   ac1: {
     q: 'What changed recently that I should know about?',
-    a: "Three things. You skipped October's ₹45,000 SIP, you bought ₹22,500 of a Nifty 50 ETF in November, and Gold went from 14% to 18% of your portfolio.",
+    a: 'Three things: a skipped ₹45,000 SIP in October, a ₹22,500 Nifty 50 ETF buy, and Gold up from 14% to 18%.',
+    fact: "The skipped SIP is the only one you control, and it's about 2% of what you own.",
+    nx: "Watch that one skip doesn't become a habit.",
     why: [
       ['Skipped SIP', 'Oct · ₹45,000'],
       ['Bought ETF', 'Nifty 50 · ₹22,500'],
@@ -1850,13 +1939,14 @@ const ANS = {
         ],
       },
     ],
-    nx: "The skipped SIP is the only one you control, and it's about 2% of what you own. Worth keeping an eye on so one skip doesn't turn into a habit.",
     r: ['ac2', 'pf1', 'hw'],
     hi: ['#c1', '#c2', '#c3'],
   },
   ac2: {
     q: 'Did anything important happen that affects my investments?',
-    a: "Yes, two things. Gold's jump changed your mix, and the skipped SIP slowed down your Home goal.",
+    a: "Yes: Gold's jump and the skipped October SIP.",
+    fact: 'Gold changed your mix, and the skipped SIP slowed down Home.',
+    nx: 'Home is the goal that feels a missed month most.',
     why: [
       ['Gold, last quarter', '+9%'],
       ['Equity, last quarter', 'About flat'],
@@ -1873,13 +1963,14 @@ const ANS = {
         ],
       },
     ],
-    nx: 'Neither is a problem on its own. Home is the one that feels a missed month the most.',
     r: ['al2', 'go1', 'pf1'],
     hi: ['#c1', '#c3'],
   },
   pf1: {
     q: 'What made my portfolio grow?',
-    a: 'Two things grew it: the ₹14.9L you put in, and about ₹3.7L of gains. Equity and Gold did most of the work.',
+    a: 'The ₹14.9L you put in, plus about ₹3.7L of gains.',
+    fact: 'Equity and Gold did most of the work, but your own deposits still count for more.',
+    nx: 'So a skipped SIP shows up directly.',
     why: [
       ['Equity', '+₹2.2L'],
       ['Gold', '+₹0.8L'],
@@ -1900,13 +1991,14 @@ const ANS = {
         ],
       },
     ],
-    nx: 'The money you add still counts for more than the gains, so a skipped SIP shows up directly.',
     r: ['pf2', 'ov1', 'ac1'],
     per: [0, 11],
   },
   pf2: {
     q: 'Which investments made the biggest difference?',
-    a: 'The Nifty 50 index fund added the most in rupees, about ₹1.4L. The Gold ETF did best in percentage terms, up 21%.',
+    a: 'The Nifty 50 index fund added the most: about ₹1.4L.',
+    fact: 'The Gold ETF did best in percentage terms, up 21%.',
+    nx: 'Most of that gap opened in the last six months.',
     why: [
       ['Nifty 50 index fund', '+₹1.4L'],
       ['Gold ETF', '+₹0.8L · +21%'],
@@ -1926,13 +2018,14 @@ const ANS = {
         ],
       },
     ],
-    nx: 'Most of that gap opened in the last six months, when Equity slowed down and Gold took off.',
     r: ['pf1', 'al2', 'ac2'],
     per: [6, 11],
   },
   eqq: {
     q: 'Why has Equity been flat lately?',
-    a: "It's been flat for about three months because the broader Indian market has gone sideways, and your funds moved with it. Skipping October's SIP also meant less new money going in.",
+    a: 'The Indian market has gone sideways for about three months.',
+    fact: 'Your funds moved with it, and the skipped October SIP meant less new money going in.',
+    nx: 'Three months is a short window to judge Equity by.',
     why: [
       ['Equity share', '46% (49% last quarter)'],
       ['Equity, last quarter', 'About flat'],
@@ -1940,13 +2033,14 @@ const ANS = {
       ['October SIP', 'Skipped · ₹45,000'],
     ],
     vis: ['hold', { i: 0 }],
-    nx: "Equity's slice can shrink even when you sell nothing, because Gold grew faster. A single quarter is a short window to judge Equity by.",
     r: ['al1', 'al2', 'pf1'],
     hi: ['#sg0'],
   },
   dbt: {
     q: 'Why did my Debt share shrink?',
-    a: 'Debt went from 21% to 18%, mostly because Gold grew faster and made every other slice a bit smaller.',
+    a: 'Gold grew faster, so every other slice got smaller.',
+    fact: 'Debt went from 21% to 18% without you selling anything.',
+    nx: "A smaller slice doesn't always mean less money.",
     why: [
       ['Debt share', '21% → 18%'],
       ['Debt value', '₹3.4L'],
@@ -1954,26 +2048,28 @@ const ANS = {
       ['Gold ETF, last quarter', '+9%'],
     ],
     vis: ['hold', { i: 1 }],
-    nx: "Slices move with prices, not just with what you buy or sell, so a smaller slice doesn't always mean less money.",
     r: ['al2', 'al1', 'ac2'],
     hi: ['#sg1'],
   },
   intl: {
     q: 'How much of my money is invested outside India?',
-    a: 'About 12% of what you own is outside India: 8% in the US Tech fund and 4% in a global index fund.',
+    a: 'About 12% of your money is outside India.',
+    fact: '8% is in the US Tech fund and 4% in a global index fund.',
+    nx: 'The rupee–dollar rate also changes what you actually earn.',
     why: [
       ['US Tech Fund', '₹1.49L · 8%'],
       ['Global Index Fund', '₹0.75L · 4%'],
       ['International total', '₹2.24L · 12%'],
     ],
     vis: ['hold', { i: 3 }],
-    nx: 'These also move with the rupee–dollar rate, so what you earn can differ from what the fund itself returns.',
     r: ['al1', 'pf2', 'al2'],
     hi: ['#sg3'],
   },
   cash: {
     q: 'Is the cash in my portfolio just sitting idle?',
-    a: "Not really idle. You've got about ₹1.1L (6%) in cash: ₹0.75L in your savings account and ₹0.37L in a liquid reserve. It's the money you can reach instantly.",
+    a: 'Not idle: ₹1.1L (6%) you can reach instantly.',
+    fact: '₹0.75L is in savings and ₹0.37L in a liquid reserve, and some of it is already earmarked for Travel.',
+    nx: 'Travel still needs ₹80,000 by March.',
     why: [
       ['Savings account', '₹0.75L · 4%'],
       ['Liquid reserve', '₹0.37L · 2%'],
@@ -1981,13 +2077,14 @@ const ANS = {
       ['Due soon', 'Travel: ₹80,000 by March 2027'],
     ],
     vis: ['hold', { i: 4 }],
-    nx: "Cash is your safety net, but it doesn't grow much. Travel still needs ₹80,000 by March, so some of it already has a job.",
     r: ['ov2', 'go1', 'al1'],
     hi: ['#sg4'],
   },
   trv: {
     q: 'Will I reach my Travel goal on time?',
-    a: "Yes. Travel is 60% funded and needs ₹80,000 more by March 2027, which is about ₹20,000 a month, and that's what you're adding.",
+    a: 'Yes, on time for March 2027.',
+    fact: "It's 60% funded and needs ₹20,000 a month, which is what you're adding.",
+    nx: "There's no slack: one missed month pushes it past March.",
     why: [
       ['Current', '₹1.2L'],
       ['Target', '₹2L'],
@@ -1997,13 +2094,14 @@ const ANS = {
       ['You add', '₹20,000/month'],
     ],
     vis: ['goal', { n: 'Travel', pct: 60, tg: '₹2L', dt: 'Mar 2027', pace: 1, lbl: '₹20,000/month' }],
-    nx: "There's no slack though. Miss one month and it slips past March.",
     r: ['go1', 'go2', 'ov2'],
     hi: ['#g0'],
   },
   emg: {
     q: 'Is my emergency fund on track?',
-    a: "Yes, but it's tight. It's 70% funded at ₹4.2L of ₹6L, and at ₹13,700 a month it finishes right around December 2027.",
+    a: 'Yes, but tight: it finishes around December 2027.',
+    fact: "It's 70% funded (₹4.2L of ₹6L) and you add ₹13,700 a month.",
+    nx: 'Miss a month or two and it slips past December.',
     why: [
       ['Current', '₹4.2L'],
       ['Target', '₹6L'],
@@ -2013,13 +2111,14 @@ const ANS = {
       ['Finishes', 'About Dec 2027'],
     ],
     vis: ['goal', { n: 'Emergency', pct: 70, tg: '₹6L', dt: 'Dec 2027', pace: 1, lbl: '₹13,700/month' }],
-    nx: "There's little room here. Miss a month or two and it slips past December.",
     r: ['go1', 'trv', 'ov2'],
     hi: ['#g1'],
   },
   ret: {
     q: 'Is my retirement goal on track?',
-    a: "You're early, not behind. You have ₹5.9L toward ₹1Cr with about 29 years to go, and at this stage what matters most is how long the money gets to grow.",
+    a: 'Early, not behind.',
+    fact: 'You have ₹5.9L toward ₹1Cr with about 29 years for it to grow.',
+    nx: 'A missed month barely registers here.',
     why: [
       ['Current', '₹5.9L'],
       ['Target', '₹1Cr'],
@@ -2031,7 +2130,6 @@ const ANS = {
       'goal',
       { n: 'Retirement', pct: 6, tg: '₹1Cr', dt: '2056', pace: 1, lbl: 'a steady monthly contribution' },
     ],
-    nx: 'With that much time ahead, a missed month barely registers here. Travel and Home feel it a lot more.',
     r: ['go1', 'hw', 'pf1'],
     hi: ['#g3'],
   },
@@ -2062,7 +2160,13 @@ const SEC = {
 };
 
 // ---- js/questionEngine.js
-/* Turns a typed question into an answer object, using the written answers plus calculations on the live portfolio. */
+/*
+ * Turns a question into an answer object. Order of attempts:
+ *   1. computed answers that use the live portfolio (goal timing, what-ifs, withdrawals, market falls...)
+ *   2. the written answers in answers.js, matched by keyword
+ *   3. follow-ups that lean on the previous answer ("30L in 5 years", "and for Travel?")
+ * Every answer is kept short: a (answer), fact (the consequence), nx (what next), plus optional detail rows and a visual.
+ */
 const GK = [
   [/travel|trip|vacation|holiday/, 0],
   [/emergency|rainy/, 1],
@@ -2088,133 +2192,621 @@ function findH(n) {
   );
   return r;
 }
-const SIMPLE = (q, k, a, intent) => ({ q, a, r: [k].concat((ANS[k] ? ANS[k].r : []).slice(0, 2)), intent });
+
+/* ---- Helpers ---- */
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthLabel = (monthsFromNow) => {
+  const d = new Date(
+    PORTFOLIO_AS_OF.getFullYear(),
+    PORTFOLIO_AS_OF.getMonth() + Math.round(monthsFromNow),
+    1,
+  );
+  return MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
+};
+const classValue = (i) => HD[i].reduce((sum, h) => sum + h[1], 0) * 1e5;
+const totalValue = () => HD.reduce((sum, c, i) => sum + classValue(i), 0);
+const span = (months) => (months < 24 ? Math.round(months) + ' months' : (months / 12).toFixed(1) + ' years');
+const percent = (x) => (x < 10 ? x.toFixed(1) : Math.round(x)) + '%';
+const plural = (n, word) => n + ' ' + word + (n == 1 ? '' : 's');
+const classMatch = (s) =>
+  /\bequit|\bstocks?\b|\bshares?\b/.test(s)
+    ? 0
+    : /\bdebt|\bbonds?\b/.test(s)
+      ? 1
+      : /\bgold/.test(s)
+        ? 2
+        : /international|abroad|overseas|foreign|outside india|\bus\b|global/.test(s)
+          ? 3
+          : /\bcash|savings account|liquid/.test(s)
+            ? 4
+            : -1;
+const goalMatch = (s) => {
+  for (const [re, i] of GK) if (re.test(s)) return i;
+  return -1;
+};
 function soon(amt) {
-  const m = amt / 11300;
-  if (m < 1) {
-    const w = Math.max(1, Math.round(m * 4.3));
-    return `about ${w} week${w > 1 ? 's' : ''}`;
-  }
-  const r = Math.round(m);
-  return `about ${r} month${r > 1 ? 's' : ''}`;
+  const m = amt / GOAL_PLAN.Home.monthly;
+  if (m < 1) return plural(Math.max(1, Math.round(m * 4.3)), 'week');
+  return plural(Math.round(m), 'month');
 }
-function gen(q, k) {
+const SIMPLE = (q, k, a, intent) => ({ q, a, r: [k].concat((ANS[k] ? ANS[k].r : []).slice(0, 2)), intent });
+
+// Months until a goal finishes if the monthly saving is `pace`, scaled to what is still left to save.
+function monthsToFinish(gi, pace) {
+  const plan = GOAL_PLAN[GL[gi][0]];
+  if (!plan || !pace) return Infinity;
+  const remaining = Math.max(GT[gi] - GC[gi], 0);
+  return plan.monthsAtPace * (remaining / plan.baseRemaining) * (plan.monthly / pace);
+}
+function goalSnapshot(gi) {
+  const g = GL[gi],
+    plan = GOAL_PLAN[g[0]],
+    remaining = Math.max(GT[gi] - GC[gi], 0);
+  return { g, plan, remaining, pct: g[3], months: monthsToFinish(gi, plan.monthly) };
+}
+
+/* ---- Computed answers (all reflect anything the person told the product) ---- */
+function adviceAnswer(q) {
+  return {
+    q,
+    intent: 'advice',
+    sec: 'Where My Money Is',
+    ctx: { ci: 2 },
+    a: 'Gold is 18% of your portfolio now, up from 11% a year ago.',
+    fact: "If you wanted Gold at 12%, you'd be 6 points over, about ₹1.1L.",
+    nx: 'Selling locks in the gain but can cost tax. Holding keeps the upside and the risk.',
+    why: [
+      ['Gold today', '18%'],
+      ['Gold a year ago', '11%'],
+      ['If your Gold target were 12%', '6 points over · about ₹1.1L'],
+      ['If your Gold target were 15%', '3 points over · about ₹0.6L'],
+      ['Equity today', '46% (49% last quarter)'],
+    ],
+    vis: ['hold', { i: 2 }],
+    r: ['al2', 'al1', 'ov2'],
+    hi: ['#sg2'],
+  };
+}
+
+function withdrawAnswer(q, A) {
+  const amt = A[0] || 20000,
+    cash = 110000,
+    debt = 336000;
+  const fromCash = Math.min(amt, cash),
+    fromDebt = Math.min(Math.max(amt - cash, 0), debt),
+    fromEquity = Math.max(amt - cash - debt, 0);
+  const a =
+    fromDebt == 0 && fromEquity == 0
+      ? `Yes: ${fmt(amt)} comes straight out of cash.`
+      : fromEquity == 0
+        ? `Cash covers ${fmt(fromCash)}; the other ${fmt(fromDebt)} comes from Debt in a day or two.`
+        : `Cash and Debt cover ₹4.5L; the last ${fmt(fromEquity)} would come from Equity.`;
+  const fact =
+    fromDebt == 0 && fromEquity == 0
+      ? `Nothing is sold, and cash goes from 6% to ${(((cash - amt) / totalValue()) * 100).toFixed(1)}%.`
+      : fromEquity == 0
+        ? 'Your Equity stays where it is.'
+        : 'Equity is the slowest to get out of and it moves with the market.';
+  return {
+    q,
+    intent: 'withdraw',
+    sec: 'Where My Money Is',
+    ctx: { amt },
+    a,
+    fact,
+    nx:
+      fromCash > 0
+        ? 'Travel still needs ₹80,000 by March.'
+        : 'Take Debt before Equity: it is quicker and steadier.',
+    why: [
+      ['Cash available', '₹1.1L · instant'],
+      ['Debt funds available', '₹3.4L · 1–2 days'],
+      ['Needed', fmt(amt)],
+      ['From Cash', fmt(fromCash)],
+      ['From Debt', fmt(fromDebt)],
+      ['From Equity', fmt(fromEquity)],
+    ],
+    vis: [
+      'water',
+      {
+        s: [
+          ['Cash', fromCash / 1e5],
+          ['Debt', fromDebt / 1e5],
+          ['Equity', fromEquity / 1e5],
+        ],
+        mx: Math.max(fromCash, fromDebt, fromEquity, 1e4) / 1e5,
+      },
+    ],
+    r: ['ov2', 'go1', 'al1'],
+    hi: ['#sg4', '#sg1'],
+  };
+}
+
+function goalPlanAnswer(q, target, years, gi) {
+  const p0 = pmt(target, years, 0),
+    p6 = pmt(target, years, 0.06),
+    p8 = pmt(target, years, 0.08);
+  const name = gi >= 0 ? GL[gi][0] : null,
+    saving = name && GOAL_PLAN[name] ? GOAL_PLAN[name].monthly : 0;
+  return {
+    q,
+    intent: 'goalplan',
+    sec: 'My Goals',
+    ctx: { T: target, Y: years, gi },
+    a: `${fmtL(target)} in ${plural(years, 'year')} needs about ${fmtR(p8)} a month at 8% growth.`,
+    fact:
+      name && saving
+        ? `That's ${fmtR(p0)} with no growth. You put ${fmt(saving)} a month into ${name} today.`
+        : `That's ${fmtR(p0)} with no growth. You invest ${fmt(MONTHLY_INVESTING)} a month in total today.`,
+    nx: `Give it ${years + 2} years (about ${fmtR(pmt(target, years + 2, 0.08))} a month) or aim for ${fmtL(target * 0.8)}. Growth rates are assumptions.`,
+    why: [
+      ['Goal', fmtL(target)],
+      ['Time', plural(years, 'year')],
+      ['Needed with no growth', fmtR(p0) + '/month'],
+      ['Needed at 6% a year', fmtR(p6) + '/month'],
+      ['Needed at 8% a year', fmtR(p8) + '/month'],
+      ['You invest today (all goals)', fmt(MONTHLY_INVESTING) + '/month'],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          ['No growth', p0],
+          ['At 6% a year', p6],
+          ['At 8% a year', p8],
+          ['Your total today', MONTHLY_INVESTING],
+        ],
+      },
+    ],
+    r: ['go1', 'hm', 'ov1'],
+    hi: ['#g2'],
+  };
+}
+
+function needMoreAnswer(q, A, years) {
+  const amount = A.length ? Math.max(...A) : 0;
+  return {
+    q,
+    intent: 'needmore',
+    sec: 'My Goals',
+    ctx: { A, Y: years },
+    a: amount
+      ? `Got ${fmtL(amount)}. How many years do you want to take?`
+      : years
+        ? `Got ${plural(years, 'year')}. What amount are you aiming for?`
+        : 'Tell me the amount and the time, like “₹30L in 4 years”.',
+    fact: "Then I'll work out the monthly amount it takes.",
+    nx: '',
+    r: ['go1', 'hm', 'ov1'],
+  };
+}
+
+function newMoneyAnswer(q, A) {
+  const amt = A[0] || 20000,
+    share = (amt / totalValue()) * 100;
+  return {
+    q,
+    intent: 'newmoney',
+    sec: 'My Goals',
+    ctx: { amt },
+    a: `${fmt(amt)} would help Home most.`,
+    fact: `It brings Home ${soon(amt)} closer. Travel and Emergency are already on track.`,
+    nx: 'Pick where it goes and I will preview it.',
+    why: [
+      ['Share of portfolio', share.toFixed(share < 1 ? 2 : 1) + '%'],
+      ['Home', `+${ptf((amt / 25e5) * 100)} pts · ${soon(amt)} sooner`],
+      ['Emergency', `+${ptf((amt / 6e5) * 100)} pts · already on track`],
+      ['Travel', `+${ptf(Math.min(100, (amt / 2e5) * 100))} pts · already on track`],
+      ['Home gap', '₹6,900/month'],
+    ],
+    vis: ['goal', { pace: 0.64 }],
+    acts: [
+      { l: `Put ${fmt(amt)} in Home`, gi: 2, amt },
+      { l: `Put ${fmt(amt)} in Travel`, gi: 0, amt },
+      { l: `Keep ${fmt(amt)} as cash`, gi: -1, amt },
+    ],
+    r: ['go1', 'hm', 'dl'],
+    hi: ['#g2', '#g1', '#g0'],
+  };
+}
+
+function goalStatusAnswer(q, gi) {
+  const { g, plan, remaining, pct, months } = goalSnapshot(gi),
+    name = g[0];
+  const funded = `${fmtL(GC[gi] * 1e5)} of ${fmtL(GT[gi] * 1e5)}`;
+  if (name == 'Retirement')
+    return {
+      q,
+      intent: 'goalstatus',
+      sec: 'My Goals',
+      ctx: { gi },
+      a: "Early, not behind: you're " + pct + '% of the way there.',
+      fact: `${funded}, with about 29 years to grow.`,
+      nx: 'Starting early and staying put matters more than the monthly amount.',
+      why: [
+        ['Saved so far', fmtL(GC[gi] * 1e5)],
+        ['Target', fmtL(GT[gi] * 1e5)],
+        ['Target year', '2056'],
+      ],
+      vis: ['progress', { goals: [gi] }],
+      r: ['ret', 'go1', 'hm'],
+      hi: ['#g' + gi],
+    };
+  const onTrack = plan.monthly >= plan.needed * 0.98,
+    finish = monthLabel(months),
+    tight = finish == plan.deadline;
+  return {
+    q,
+    intent: 'goalstatus',
+    sec: 'My Goals',
+    ctx: { gi },
+    a: onTrack
+      ? `${name} is ${pct}% funded and on track for ${plan.deadline}.`
+      : `${name} is ${pct}% funded, but finishes around ${finish}, not ${plan.deadline}.`,
+    fact: `${funded}. You save ${fmt(plan.monthly)} a month; ${plan.deadline} needs ${fmt(plan.needed)}.`,
+    nx: onTrack
+      ? tight
+        ? `There's no slack: one missed month pushes it past ${plan.deadline}.`
+        : 'You have a little room if you miss a month.'
+      : `Add about ${fmtR(plan.needed - plan.monthly)} a month to close the gap.`,
+    why: [
+      ['Funded', pct + '%'],
+      ['Still to save', fmtL(remaining * 1e5)],
+      ['You save now', fmt(plan.monthly) + '/month'],
+      ['Needed for ' + plan.deadline, fmt(plan.needed) + '/month'],
+      ['Finishes about', finish],
+    ],
+    vis: ['progress', { goals: [gi] }],
+    r: ['go1', 'hm', 'dl'],
+    hi: ['#g' + gi],
+  };
+}
+
+function goalWhatIfAnswer(q, gi, s, A) {
+  const { g, plan, months } = goalSnapshot(gi),
+    name = g[0];
+  if (name == 'Retirement' || !plan.monthly) return null;
+  const skip = /skip|miss|pause|stop|delay/.test(s),
+    n = (/(\d+)\s?months?/.exec(s) || [])[1];
+  if (skip) {
+    const m = n ? +n : 1,
+      later = months + m;
+    return {
+      q,
+      intent: 'goalwhatif',
+      sec: 'My Goals',
+      ctx: { gi, skip: true, months: m },
+      a: `Skipping ${plural(m, 'month')} pushes ${name} to about ${monthLabel(later)}.`,
+      fact: `It was ${monthLabel(months)}. You'd also miss ${fmt(plan.monthly * m)} of saving.`,
+      nx: 'You can catch up later with one larger deposit.',
+      why: [
+        ['Today', monthLabel(months)],
+        ['After skipping ' + m, monthLabel(later)],
+        ['Saving missed', fmt(plan.monthly * m)],
+        ['Target date', plan.deadline],
+      ],
+      vis: ['progress', { goals: [gi] }],
+      r: ['dl', 'hw', 'go1'],
+      hi: ['#g' + gi],
+    };
+  }
+  const extra = A.filter((x) => x >= 500 && x <= 5e5)[0] || 5000,
+    pace = plan.monthly + extra,
+    newMonths = monthsToFinish(gi, pace),
+    sooner = Math.max(Math.round(months - newMonths), 0);
+  return {
+    q,
+    intent: 'goalwhatif',
+    sec: 'My Goals',
+    ctx: { gi, extra },
+    a: `Adding ${fmt(extra)} a month brings ${name} to about ${monthLabel(newMonths)}, ${plural(sooner, 'month')} sooner.`,
+    fact: `${fmt(pace)} a month instead of ${fmt(plan.monthly)}. ${plan.deadline} needs ${fmt(plan.needed)}.`,
+    nx: 'That money would have to come out of cash or spending.',
+    why: [
+      ['Now', fmt(plan.monthly) + '/month · ' + monthLabel(months)],
+      ['With ' + fmt(extra) + ' more', fmt(pace) + '/month · ' + monthLabel(newMonths)],
+      ['Needed for ' + plan.deadline, fmt(plan.needed) + '/month'],
+      ['Extra on your ₹45,000', percent((extra / MONTHLY_INVESTING) * 100)],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          ['Today', plan.monthly],
+          ['With extra', pace],
+          ['Needed', plan.needed],
+        ],
+      },
+    ],
+    acts: [{ l: `Preview ${fmt(extra)} into ${name} this month`, gi, amt: extra }],
+    r: ['hm', 'go1', 'dl'],
+    hi: ['#g' + gi],
+  };
+}
+
+function classAnswer(q, ci) {
+  const name = AL[ci][0],
+    funds = HD[ci],
+    val = classValue(ci),
+    share = (val / totalValue()) * 100,
+    top = funds.slice().sort((a, b) => b[1] - a[1])[0][0];
+  return {
+    q,
+    intent: 'class',
+    sec: 'Where My Money Is',
+    ctx: { ci },
+    a: `${name} is ${percent(share)} of your portfolio: about ${fmtL(val)}.`,
+    fact: `${SHARE_HISTORY[name]} Biggest holding: ${top}.`,
+    nx:
+      ci == 3
+        ? 'It also moves with the rupee–dollar rate.'
+        : ci == 4
+          ? 'Anything above what you might need soon is just waiting.'
+          : `Tap the ${name} slice to keep this list open.`,
+    why: funds.map((h) => [h[0], `${fmtL(h[1] * 1e5)} · ${h[2]}%`]),
+    vis: ['hold', { i: ci }],
+    r: ['al1', 'al2', 'ov2'],
+    hi: ['#sg' + ci],
+  };
+}
+
+function fundAnswer(q, s) {
+  let found = null;
+  HD.forEach((c, ci) =>
+    c.forEach((h) => {
+      const nm = h[0].toLowerCase(),
+        short = nm.replace(/ (index )?fund$| etf$/, '');
+      if (!found && (s.includes(nm) || (short.length > 4 && s.includes(short)))) found = { h, ci };
+    }),
+  );
+  if (!found) return null;
+  const { h, ci } = found,
+    total = totalValue(),
+    gain = FUND_GAINS[h[0]];
+  const used = GL.filter((g) =>
+    g[5].some((x) => x[0].toLowerCase().startsWith(h[0].toLowerCase().split(' ').slice(0, 2).join(' '))),
+  ).map((g) => g[0]);
+  return {
+    q,
+    intent: 'fund',
+    sec: 'Where My Money Is',
+    ctx: { ci },
+    a: `You hold ${fmtL(h[1] * 1e5)} in ${h[0]}: ${percent(((h[1] * 1e5) / total) * 100)} of your portfolio.`,
+    fact: `${gain ? 'It has added ' + gain + '.' : 'It is part of your ' + AL[ci][0] + ' money.'}${used.length ? ' It also sits inside ' + used.join(' and ') + '.' : ''}`,
+    nx: 'I only have totals for this fund, not a comparison with its index.',
+    why: [
+      ['Held', fmtL(h[1] * 1e5)],
+      ['Share of portfolio', percent(((h[1] * 1e5) / total) * 100)],
+      ['Asset class', AL[ci][0]],
+      [
+        '12-month gain',
+        gain ? gain.replace('about ', '').replace(' over 12 months', '') : 'not shown for this fund',
+      ],
+    ],
+    vis: ['hold', { i: ci }],
+    r: ['pf2', 'pf1', 'al1'],
+    hi: ['#sg' + ci],
+  };
+}
+
+function marketFallAnswer(q, s) {
+  const m = /(\d+(?:\.\d+)?)\s?%/.exec(s),
+    fall = Math.min(Math.max(m ? +m[1] : 10, 1), 60);
+  const eq = classValue(0),
+    intl = classValue(3),
+    loss = ((eq + intl) * fall) / 100,
+    total = totalValue();
+  return {
+    q,
+    intent: 'marketfall',
+    sec: 'Where My Money Is',
+    ctx: { fall },
+    a: `A ${fall}% fall in shares would cost about ${fmtL(loss)}: ${percent((loss / total) * 100)} of your portfolio.`,
+    fact: 'Debt, Gold and Cash would hold roughly steady, which cushions it.',
+    nx: 'Home and Retirement feel it most, and they have years to recover. This is an illustration, not a forecast.',
+    why: [
+      ['Equity', fmtL((eq * fall) / 100) + ' lower'],
+      ['International', fmtL((intl * fall) / 100) + ' lower'],
+      ['Share of portfolio', percent((loss / total) * 100)],
+      ['New total', fmtL(total - loss)],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          ['Equity', (eq * fall) / 100],
+          ['International', (intl * fall) / 100],
+        ],
+      },
+    ],
+    r: ['al1', 'eqq', 'go1'],
+    hi: ['#sg0', '#sg3'],
+  };
+}
+
+function monthlyInvestingAnswer(q) {
+  const rows = Object.entries(GOAL_PLAN).filter(([, p]) => p.monthly);
+  return {
+    q,
+    intent: 'monthly',
+    sec: 'Portfolio Overview',
+    a: `You invest ${fmt(MONTHLY_INVESTING)} a month.`,
+    fact:
+      rows.map(([n, p]) => `${n} ${fmt(p.monthly)}`).join(', ') + '. Retirement gets nothing new right now.',
+    nx: 'When Travel finishes in March, its ₹20,000 is free.',
+    why: rows
+      .map(([n, p]) => [n, fmt(p.monthly) + ' · ' + Math.round((p.monthly / MONTHLY_INVESTING) * 100) + '%'])
+      .concat([['Total', fmt(MONTHLY_INVESTING)]]),
+    vis: ['bars', { rows: rows.map(([n, p]) => [n, p.monthly]) }],
+    r: ['hm', 'go1', 'hw'],
+    hi: ['#g0', '#g1', '#g2'],
+  };
+}
+
+function portfolioTargetAnswer(q, target) {
+  const total = totalValue();
+  const sim = (rate) => {
+    let v = total,
+      m = 0;
+    while (v < target && m < 600) {
+      v = v * (1 + rate / 12) + MONTHLY_INVESTING;
+      m++;
+    }
+    return m;
+  };
+  if (target <= total) return null;
+  const m0 = sim(0),
+    m6 = sim(0.06),
+    m8 = sim(0.08),
+    m10 = sim(0.1);
+  return {
+    q,
+    intent: 'portfoliotarget',
+    sec: 'Portfolio Journey',
+    a: `About ${span(m8)} to reach ${fmtL(target)} if your money grows 8% a year.`,
+    fact: `${span(m0)} with no growth. That's from ${fmtL(total)} today plus ${fmt(MONTHLY_INVESTING)} a month.`,
+    nx: 'Growth rates are assumptions, and a skipped SIP stretches this.',
+    why: [
+      ['Today', fmtL(total)],
+      ['Target', fmtL(target)],
+      ['At 6% a year', span(m6)],
+      ['At 8% a year', span(m8)],
+      ['At 10% a year', span(m10)],
+      ['No growth', span(m0)],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          ['No growth', m0 / 12],
+          ['At 6%', m6 / 12],
+          ['At 8%', m8 / 12],
+          ['At 10%', m10 / 12],
+        ],
+        unit: 'years',
+      },
+    ],
+    r: ['pf1', 'pf2', 'ov1'],
+  };
+}
+
+function totalAnswer(q) {
+  const gain = ST.cur - ST.inv;
+  return {
+    q,
+    intent: 'total',
+    sec: 'Portfolio Journey',
+    a: `Your portfolio is worth ${fmt(ST.cur)}.`,
+    fact: `You put in ${fmt(ST.inv)}, so you're ${fmt(gain)} ahead (${((gain / ST.inv) * 100).toFixed(1)}%).`,
+    nx: 'It is up about ₹1.1L in three months, mostly from Gold.',
+    why: [
+      ['Current value', fmt(ST.cur)],
+      ['You put in', fmt(ST.inv)],
+      ['Gain', fmt(gain)],
+      ['Return so far', ((gain / ST.inv) * 100).toFixed(1) + '%'],
+      ['XIRR', STATIC_STATS.xirr],
+    ],
+    vis: null,
+    r: ['ov1', 'pf1', 'pf2'],
+    hi: [],
+    per: [8, 11],
+  };
+}
+
+function skipContributionAnswer(q, s, A) {
+  const months = +((/(\d+)\s?months?/.exec(s) || [])[1] || 1);
+  const amt = Math.min(A.find((x) => x >= 500 && x <= 5e5) || MONTHLY_INVESTING, MONTHLY_INVESTING);
+  const missed = amt * months,
+    share = amt / MONTHLY_INVESTING,
+    weeks = Math.max(1, Math.round(share * months * 4.3));
+  const goals = Object.entries(GOAL_PLAN)
+    .filter(([, p]) => p.monthly)
+    .map(([name, p]) => [name, p.monthly * share * months]);
+  return {
+    q,
+    intent: 'skipcontribution',
+    sec: 'Portfolio Overview',
+    ctx: { amt, months },
+    a: `Skipping ${fmt(amt)} ${months > 1 ? 'for ' + months + ' months' : 'next month'} lowers your portfolio by ${percent((missed / totalValue()) * 100)}.`,
+    fact: `Each goal slips about ${plural(weeks, 'week')}, and Travel has no slack before March.`,
+    nx: 'One small miss is easy to recover. Several in a row are not.',
+    why: [
+      ['Skipped', fmt(missed)],
+      ['Share of your monthly ₹45,000', percent(share * 100)],
+      ['Each goal slips by about', plural(weeks, 'week')],
+    ].concat(goals.map(([n, v]) => ['Short on ' + n, fmt(v)])),
+    vis: ['bars', { rows: goals }],
+    r: ['ac1', 'dl', 'go1'],
+    hi: ['#g0', '#g1', '#g2'],
+  };
+}
+
+function inflationAnswer(q) {
+  const retire = GL.findIndex((g) => g[0] == 'Retirement'),
+    years = 29,
+    target = GT[retire] * 1e5,
+    pct = Math.round(INFLATION_RATE * 100);
+  return {
+    q,
+    intent: 'inflation',
+    sec: 'My Goals',
+    ctx: { gi: retire },
+    a: `${fmtL(target)} in ${years} years buys what about ${fmtL(target / Math.pow(1 + INFLATION_RATE, years))} buys today.`,
+    fact: `At ${pct}% inflation, you'd need about ${fmtL(target * Math.pow(1 + INFLATION_RATE, years))} then to match today's ${fmtL(target)}.`,
+    nx: 'Worth reviewing the target every few years. The rate is an assumption.',
+    why: [
+      ['Retirement target', fmtL(target)],
+      ['Years away', String(years)],
+      ['Assumed inflation', pct + '% a year'],
+      ["Worth in today's money", fmtL(target / Math.pow(1 + INFLATION_RATE, years))],
+    ],
+    vis: ['progress', { goals: [retire] }],
+    r: ['ret', 'go1', 'hm'],
+    hi: ['#g' + retire],
+  };
+}
+
+function productAskAnswer(q) {
+  return Object.assign({}, ANS.pf2, {
+    q,
+    intent: 'productask',
+    sec: 'Portfolio Journey',
+    a: "I won't pick a fund for you. Here's what has worked in your own portfolio.",
+    fact: ANS.pf2.a + ' ' + ANS.pf2.fact,
+  });
+}
+
+/* ---- Matching ---- */
+const WRITTEN_KEYWORDS = [
+  [/gold/, 'al2'],
+  [/concentrat|diversif|too much in|depend/, 'al1'],
+  [/(made|earned|profit|return|gain)/, 'ov1'],
+  [/behind|on track|attention/, 'go1'],
+  [/what changed|recent|skipp/, 'ac1'],
+  [/grow|slow|perform/, 'pf1'],
+  [/contribut|biggest difference|best (fund|perform)/, 'pf2'],
+];
+
+function matchQuestion(q, k, prev) {
   const s = q.toLowerCase(),
     A = amts(q),
-    Y = yrsOf(q);
+    Y = yrsOf(q),
+    words = s.trim().split(/\s+/).length;
+  const gi = goalMatch(s),
+    ci = classMatch(s),
+    monthly = /a month|per month|monthly|each month|\/month|every month/.test(s);
   if (
     /rebalanc|book (some |the )?profit|\bsell\b|\bexit\b|should i (buy|switch|redeem|reduce|increase)|what should i (buy|sell|switch)/.test(
       s,
     )
   )
-    return {
-      q,
-      intent: 'advice',
-      sec: 'Where My Money Is',
-      a: "Gold has had a great run. It's 18% of your portfolio now, up from 11% a year ago. Whether that's too much depends on the mix you're after: if you wanted Gold at 12%, you'd be 6 points over, which is about ₹1.1L.",
-      why: [
-        ['Gold today', '18%'],
-        ['Gold a year ago', '11%'],
-        ['If your Gold target were 12%', '6 points over · about ₹1.1L'],
-        ['If your Gold target were 15%', '3 points over · about ₹0.6L'],
-        ['Equity today', '46% (49% last quarter)'],
-      ],
-      vis: ['hold', { i: 2 }],
-      nx: "Moving that ₹1.1L out of Gold and into Equity would take Equity from 46% to about 52%. Selling can come with tax too, so it's worth knowing what you'd actually keep first.",
-      r: ['al2', 'al1', 'ov2'],
-      hi: ['#sg2'],
-    };
-  if (/withdraw|redeem|\bpull|take out|liquidat|cash out|come from/.test(s)) {
-    const amt = A[0] || 20000,
-      cash = 110000,
-      debt = 336000,
-      fc = Math.min(amt, cash),
-      fd = Math.min(Math.max(amt - cash, 0), debt),
-      fe = Math.max(amt - cash - debt, 0);
-    const a =
-      fd == 0 && fe == 0
-        ? `Yes, easily. ${fmt(amt)} comes straight out of your cash, so nothing has to be sold. Your cash would go from 6% to ${(((cash - amt) / 1864200) * 100).toFixed(1)}% of the portfolio.`
-        : fe == 0
-          ? `Your cash covers ${fmt(fc)} and the other ${fmt(fd)} would come out of Debt funds, which take a day or two. Your Equity stays where it is.`
-          : `Cash and Debt together cover ₹4.5L, so the last ${fmt(fe)} would have to come out of Equity.`;
-    return {
-      q,
-      intent: 'withdraw',
-      sec: 'Where My Money Is',
-      a,
-      why: [
-        ['Cash available', '₹1.1L · instant'],
-        ['Debt funds available', '₹3.4L · 1–2 days'],
-        ['Needed', fmt(amt)],
-        ['From Cash', fmt(fc)],
-        ['From Debt', fmt(fd)],
-        ['From Equity', fmt(fe)],
-      ],
-      vis: [
-        'water',
-        {
-          s: [
-            ['Cash', fc / 1e5],
-            ['Debt', fd / 1e5],
-            ['Equity', fe / 1e5],
-          ],
-          mx: Math.max(fc, fd, fe, 1e4) / 1e5,
-        },
-      ],
-      nx:
-        "Cash first is the quickest and keeps your investments working. Debt is next, and Equity comes last because it's the slowest to get out of and it moves with the market." +
-        (fc > 0 ? ' Just remember Travel still needs ₹80,000 by March.' : ''),
-      r: ['ov2', 'go1', 'al1'],
-      hi: ['#sg4', '#sg1'],
-    };
-  }
-  if (
-    /corpus|education|tuition|college|wedding|down ?payment|save (up )?for|goal|reach|build|create/.test(s) &&
-    A.length &&
-    Y > 0 &&
-    Y <= 40
-  ) {
-    const T = Math.max(...A),
-      p0 = pmt(T, Y, 0),
-      p6 = pmt(T, Y, 0.06),
-      p8 = pmt(T, Y, 0.08);
-    return {
-      q,
-      intent: 'goalplan',
-      sec: 'My Goals',
-      a: `To get ${fmtL(T)} in ${Y} years you'd need to put away about ${fmtR(p8)} a month if your money grows 8% a year, or ${fmtR(p0)} a month if it doesn't grow at all. ${p8 > 45000 ? "You're investing ₹45,000 a month across everything right now, so this goal alone would need more than that." : `That's about ${Math.round((p8 / 45000) * 100)}% of the ₹45,000 you invest each month.`}`,
-      why: [
-        ['Goal', fmtL(T)],
-        ['Time', Y + ' years'],
-        ['Needed with no growth', fmtR(p0) + '/month'],
-        ['Needed at 6% a year', fmtR(p6) + '/month'],
-        ['Needed at 8% a year', fmtR(p8) + '/month'],
-        ['You invest today (all goals)', '₹45,000/month'],
-      ],
-      vis: [
-        'bars',
-        {
-          rows: [
-            ['No growth', p0],
-            ['At 6% a year', p6],
-            ['At 8% a year', p8],
-            ['Your total today', 45000],
-          ],
-        },
-      ],
-      nx: `A couple of ways to make it easier: give it more time (${Y + 2} years brings it down to about ${fmtR(pmt(T, Y + 2, 0.08))} a month) or aim a bit lower (${fmtL(T * 0.8)} in ${Y} years needs about ${fmtR(pmt(T * 0.8, Y, 0.08))} a month). The growth rates are assumptions, not promises.`,
-      r: ['go1', 'hm', 'ov1'],
-      hi: ['#g2'],
-    };
-  }
-  const gi = goalMatch(s),
-    ci = classMatch(s),
-    monthly = /a month|per month|monthly|each month|\/month|every month/.test(s);
+    return adviceAnswer(q);
+  if (/withdraw|redeem|\bpull|take out|liquidat|cash out|come from/.test(s)) return withdrawAnswer(q, A);
   if (
     /(fall|drop|crash|decline|correction|plunge|tank)/.test(s) &&
     /(market|shares?|stocks?|equity|nifty|sensex|\d\s?%)/.test(s)
   )
-    return marketFallAnswer(q, s, A);
+    return marketFallAnswer(q, s);
   if (
     gi >= 0 &&
     ((/skip|miss|pause|stop|delay/.test(s) && /month/.test(s)) ||
@@ -2247,9 +2839,9 @@ function gen(q, k) {
     )
   )
     return monthlyInvestingAnswer(q);
-  const tg = A.find((x) => x > ST.cur * 1.05);
-  if (tg && !Y && /portfolio|reach|hit|worth|become|grow|cross|get to/.test(s)) {
-    const r = portfolioTargetAnswer(q, tg);
+  const target = A.find((x) => x > ST.cur * 1.05);
+  if (target && !Y && /portfolio|reach|hit|worth|become|grow|cross|get to/.test(s)) {
+    const r = portfolioTargetAnswer(q, target);
     if (r) return r;
   }
   if (
@@ -2262,472 +2854,89 @@ function gen(q, k) {
   if (fa) return fa;
   if (ci >= 0 && !/why|how come|reason|concentrat|diversif|too much|depend|slow|flat/.test(s))
     return classAnswer(q, ci);
+  const planWords =
+    /corpus|education|tuition|college|wedding|down ?payment|save (up )?for|goal|reach|build|create/.test(s);
+  const standalonePlan =
+    A.length && Y > 0 && words <= 9 && !/invest|put|add|deposit|skip|miss|withdraw|market|fall/.test(s);
+  if ((planWords || standalonePlan) && A.length && Y > 0 && Y <= 40) {
+    const withGoal =
+      gi >= 0
+        ? gi
+        : prev && prev.gi >= 0 && /goal|target|instead|make it|change/.test(s)
+          ? prev.gi
+          : prev && prev.gi >= 0 && standalonePlan && !planWords
+            ? prev.gi
+            : -1;
+    return goalPlanAnswer(q, Math.max(...A), Y, withGoal);
+  }
   if (
     /(best|top|good|right) (investment|fund|stock|etf|option)|which (fund|stock|investment|etf)s? (should|to|is)|what should i (invest|buy|put)/.test(
       s,
     )
   )
-    return Object.assign({}, ANS.pf2, {
-      q,
-      intent: 'productask',
-      sec: 'Portfolio Journey',
-      a:
-        "I won't pick a fund for you, but I can show you what has actually worked in your own portfolio. " +
-        ANS.pf2.a,
-    });
+    return productAskAnswer(q);
   if (
     /(where|how|what|which).*(invest|put|park|deploy)|extra money|spare money|bonus|windfall|lump ?sum|if i (have|get|invest)/.test(
       s,
     )
-  ) {
-    const amt = A[0] || 20000,
-      sh = (amt / 1864200) * 100;
-    return {
-      q,
-      intent: 'newmoney',
-      sec: 'My Goals',
-      a: `${fmt(amt)} is about ${sh.toFixed(sh < 1 ? 2 : 1).replace(/0$/, '')}% of your portfolio. Where it helps depends on what you want: Home is furthest behind, Travel is closest to done, or you could keep it as cash.`,
-      why: [
-        ['Share of portfolio', sh.toFixed(sh < 1 ? 2 : 1) + '%'],
-        ['Home', `+${ptf((amt / 25e5) * 100)} pts · ${soon(amt)} sooner`],
-        ['Emergency', `+${ptf((amt / 6e5) * 100)} pts · already on track`],
-        ['Travel', `+${ptf(Math.min(100, (amt / 2e5) * 100))} pts · already on track`],
-        ['Home gap', '₹6,900/month'],
-      ],
-      vis: ['goal', { pace: 0.64 }],
-      nx: `In Home, it brings your date ${soon(amt)} closer. In Travel, it takes you from 60% to ${Math.round(((1.2e5 + amt) / 2e5) * 100)}%. As cash, it just sits there for anything that comes up. Pick one and I'll show you how your portfolio would look.`,
-      acts: [
-        { l: `Put ${fmt(amt)} in Home`, gi: 2, amt },
-        { l: `Put ${fmt(amt)} in Travel`, gi: 0, amt },
-        { l: `Keep ${fmt(amt)} as cash`, gi: -1, amt },
-      ],
-      r: ['go1', 'hm', 'dl'],
-      hi: ['#g2', '#g1', '#g0'],
-    };
-  }
-  const MAP = [
-    [/gold/, 'al2'],
-    [/concentrat|diversif|too much in|depend/, 'al1'],
-    [/(made|earned|profit|return|gain)/, 'ov1'],
-    [/behind|on track|attention/, 'go1'],
-    [/what changed|recent|skipp/, 'ac1'],
-    [/grow|slow|perform/, 'pf1'],
-    [/contribut|biggest difference|best (fund|perform)/, 'pf2'],
-  ];
-  for (const [re, key] of MAP)
+  )
+    return newMoneyAnswer(q, A);
+  for (const [re, key] of WRITTEN_KEYWORDS)
     if (re.test(s)) return Object.assign({}, ANS[key], { q, intent: 'matched:' + key, sec: SEC[key] });
-  if (/corpus|education|tuition|college|wedding|down ?payment|goal/.test(s))
-    return Object.assign(
-      SIMPLE(
-        q,
-        k,
-        "Tell me the amount and how long you've got, like “₹30L in 4 years”, and I'll work out what it takes.",
-        'needmore',
-      ),
-      { sec: 'My Goals' },
-    );
+  if (planWords) return Object.assign(needMoreAnswer(q, A, Y), { sec: 'My Goals' });
   if (gi >= 0) return goalStatusAnswer(q, gi);
   if (ci >= 0) return classAnswer(q, ci);
-  return SIMPLE(
-    q,
-    k,
-    "I can't answer that one yet, but I've noted it down. These are things I can help with right now.",
-    'none',
-  );
+  return SIMPLE(q, k, "I can't answer that one yet, but I've noted it down. Try one of these.", 'none');
 }
 
-/* ---- Answers computed from the live portfolio (they reflect anything the person told the product) ---- */
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const monthLabel = (monthsFromNow) => {
-  const d = new Date(
-    PORTFOLIO_AS_OF.getFullYear(),
-    PORTFOLIO_AS_OF.getMonth() + Math.round(monthsFromNow),
-    1,
-  );
-  return MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
-};
-const classValue = (i) => HD[i].reduce((sum, h) => sum + h[1], 0) * 1e5;
-const totalValue = () => HD.reduce((sum, c, i) => sum + classValue(i), 0);
-const classMatch = (s) =>
-  /\bequit|\bstocks?\b|\bshares?\b/.test(s)
-    ? 0
-    : /\bdebt|\bbonds?\b/.test(s)
-      ? 1
-      : /\bgold/.test(s)
-        ? 2
-        : /international|abroad|overseas|foreign|outside india|\bus\b|global/.test(s)
-          ? 3
-          : /\bcash|savings account|liquid/.test(s)
-            ? 4
-            : -1;
-const goalMatch = (s) => {
-  for (const [re, i] of GK) if (re.test(s)) return i;
-  return -1;
-};
-const span = (months) => (months < 24 ? Math.round(months) + ' months' : (months / 12).toFixed(1) + ' years');
-const percent = (x) => (x < 10 ? x.toFixed(1) : Math.round(x)) + '%';
-
-// Months until a goal finishes if the monthly saving is `pace`, scaled to what is still left to save.
-function monthsToFinish(gi, pace) {
-  const plan = GOAL_PLAN[GL[gi][0]];
-  if (!plan || !pace) return Infinity;
-  const remaining = Math.max(GT[gi] - GC[gi], 0);
-  return plan.monthsAtPace * (remaining / plan.baseRemaining) * (plan.monthly / pace);
-}
-
-function goalSnapshot(gi) {
-  const plan = GOAL_PLAN[GL[gi][0]],
-    g = GL[gi],
-    remaining = Math.max(GT[gi] - GC[gi], 0);
-  return { g, plan, remaining, pct: g[3], months: monthsToFinish(gi, plan.monthly) };
-}
-
-function goalStatusAnswer(q, gi) {
-  const { g, plan, remaining, pct, months } = goalSnapshot(gi),
-    name = g[0];
-  if (name == 'Retirement')
-    return {
-      q,
-      intent: 'goalstatus',
-      sec: 'My Goals',
-      a: `You're early, not behind. You have ${fmtL(GC[gi] * 1e5)} toward ${fmtL(GT[gi] * 1e5)}, which is ${pct}%, with about 29 years to go. At that distance the monthly amount matters less than starting early and staying put.`,
-      why: [
-        ['Saved so far', fmtL(GC[gi] * 1e5)],
-        ['Target', fmtL(GT[gi] * 1e5)],
-        ['Target year', '2056'],
-      ],
-      vis: ['progress', { goals: [gi] }],
-      nx: 'Because it is so far out, a missed month barely moves it. The goals closer in, Travel and Home, are where a missed month shows up.',
-      r: ['ret', 'go1', 'hm'],
-      hi: ['#g' + gi],
-    };
-  const onTrack = plan.monthly >= plan.needed * 0.98;
-  const finish = monthLabel(months);
-  const a = onTrack
-    ? `${name} is ${pct}% funded (${fmtL(GC[gi] * 1e5)} of ${fmtL(GT[gi] * 1e5)}). At ${fmt(plan.monthly)} a month you finish around ${finish}${finish == plan.deadline ? ', which is right on your ' + plan.deadline + ' date with very little room' : ', in time for ' + plan.deadline}.`
-    : `${name} is ${pct}% funded (${fmtL(GC[gi] * 1e5)} of ${fmtL(GT[gi] * 1e5)}). At ${fmt(plan.monthly)} a month it finishes around ${finish}, but you wanted ${plan.deadline}. Getting there on time takes about ${fmtR(plan.needed - plan.monthly)} more each month.`;
-  return {
-    q,
-    intent: 'goalstatus',
-    sec: 'My Goals',
-    a,
-    why: [
-      ['Funded', pct + '%'],
-      ['Still to save', fmtL(remaining * 1e5)],
-      ['You save now', fmt(plan.monthly) + '/month'],
-      ['Needed for ' + plan.deadline, fmt(plan.needed) + '/month'],
-      ['Finishes about', finish],
-    ],
-    vis: ['progress', { goals: [gi] }],
-    nx: onTrack
-      ? (finish == plan.deadline
-          ? `There is very little slack, so one missed month would push it past ${plan.deadline}.`
-          : 'You have a little room here, so a missed month will not break it.') +
-        ` Ask me "what if I skip 2 months" to see what that does.`
-      : `Closing the gap is ${fmtR(plan.needed - plan.monthly)} a month. Ask me "what if I add ₹5,000 a month to ${name}" and I'll show you the new date.`,
-    r: ['go1', 'hm', 'dl'],
-    hi: ['#g' + gi],
-  };
-}
-
-function goalWhatIfAnswer(q, gi, s, A) {
-  const { g, plan, months } = goalSnapshot(gi),
-    name = g[0];
-  if (name == 'Retirement' || !plan.monthly) return null;
-  const skip = /skip|miss|pause|stop|delay/.test(s),
-    n = (/(\d+)\s?months?/.exec(s) || [])[1];
-  if (skip) {
-    const m = n ? +n : 1,
-      later = months + m;
-    return {
-      q,
-      intent: 'goalwhatif',
-      sec: 'My Goals',
-      a: `If you skip ${m} month${m > 1 ? 's' : ''} on ${name}, it finishes about ${m} month${m > 1 ? 's' : ''} later, around ${monthLabel(later)} instead of ${monthLabel(months)}. You'd also miss ${fmt(plan.monthly * m)} of saving.`,
-      why: [
-        ['Today', monthLabel(months)],
-        ['After skipping ' + m, monthLabel(later)],
-        ['Saving missed', fmt(plan.monthly * m)],
-        ['Target date', plan.deadline],
-      ],
-      vis: ['progress', { goals: [gi] }],
-      nx: `Your October skip pushed Home back by about 4 months for the same reason. Catching up later with one larger deposit gets you back.`,
-      r: ['dl', 'hw', 'go1'],
-      hi: ['#g' + gi],
-    };
+// Follow-ups that lean on the previous answer: "30L in 5 years", "7000 instead", "and for Travel?", "what about 3 months".
+function followUp(q, prev) {
+  if (!prev) return null;
+  const s = q.toLowerCase(),
+    A = amts(q),
+    Y = yrsOf(q),
+    gi = goalMatch(s),
+    months = (/(\d+)\s?months?/.exec(s) || [])[1],
+    pctMatch = /(\d+(?:\.\d+)?)\s?%/.exec(s);
+  if (prev.intent == 'needmore' && (A.length || Y)) {
+    const target = A.length ? Math.max(...A) : prev.A && prev.A.length ? Math.max(...prev.A) : 0,
+      years = Y || prev.Y || 0;
+    return target && years
+      ? goalPlanAnswer(q, target, years, prev.gi >= 0 ? prev.gi : -1)
+      : needMoreAnswer(q, A.length ? A : prev.A || [], years);
   }
-  const extra = A.filter((x) => x >= 500 && x <= 5e5)[0] || 5000,
-    pace = plan.monthly + extra,
-    newM = monthsToFinish(gi, pace),
-    saved = Math.max(months - newM, 0);
-  return {
-    q,
-    intent: 'goalwhatif',
-    sec: 'My Goals',
-    a: `Adding ${fmt(extra)} a month to ${name} takes you from ${fmt(plan.monthly)} to ${fmt(pace)}. It finishes around ${monthLabel(newM)} instead of ${monthLabel(months)}, about ${Math.max(Math.round(saved), 0)} month${Math.round(saved) == 1 ? '' : 's'} sooner.${pace >= plan.needed ? ` That also clears the ${fmt(plan.needed)} a month needed for ${plan.deadline}.` : ` The ${plan.deadline} date needs ${fmt(plan.needed)} a month.`}`,
-    why: [
-      ['Now', fmt(plan.monthly) + '/month · ' + monthLabel(months)],
-      ['With ' + fmt(extra) + ' more', fmt(pace) + '/month · ' + monthLabel(newM)],
-      ['Needed for ' + plan.deadline, fmt(plan.needed) + '/month'],
-      ['Extra on your ₹45,000', percent((extra / MONTHLY_INVESTING) * 100)],
-    ],
-    vis: [
-      'bars',
-      {
-        rows: [
-          ['Today', plan.monthly],
-          ['With extra', pace],
-          ['Needed', plan.needed],
-        ],
-      },
-    ],
-    nx: `That ${fmt(extra)} has to come from somewhere. Travel and Emergency are already on track, so it would come out of what you keep as cash or spend.`,
-    acts: [{ l: `Preview ${fmt(extra)} into ${name} this month`, gi, amt: extra }],
-    r: ['hm', 'go1', 'dl'],
-    hi: ['#g' + gi],
-  };
+  if (prev.intent == 'goalwhatif' && gi >= 0)
+    return goalWhatIfAnswer(
+      q,
+      gi,
+      prev.skip ? `skip ${prev.months} months` : 'add monthly',
+      prev.skip ? [] : [prev.extra],
+    );
+  if ((prev.intent == 'goalwhatif' || prev.intent == 'goalstatus') && prev.gi >= 0 && (A.length || months))
+    return goalWhatIfAnswer(
+      q,
+      prev.gi,
+      prev.skip || (months && !A.length) ? `skip ${months || prev.months} months` : 'add monthly',
+      A,
+    );
+  if (prev.intent == 'goalplan' && (A.length || Y))
+    return goalPlanAnswer(q, A.length ? Math.max(...A) : prev.T, Y || prev.Y, prev.gi);
+  if (prev.intent == 'newmoney' && A.length) return newMoneyAnswer(q, A);
+  if (prev.intent == 'withdraw' && A.length) return withdrawAnswer(q, A);
+  if (prev.intent == 'marketfall' && pctMatch) return marketFallAnswer(q, s);
+  if (prev.intent == 'skipcontribution' && (A.length || months))
+    return skipContributionAnswer(q, `${months || prev.months} months`, A.length ? A : [prev.amt]);
+  return null;
 }
 
-function classAnswer(q, ci) {
-  const name = AL[ci][0],
-    funds = HD[ci],
-    val = classValue(ci),
-    share = (val / totalValue()) * 100;
-  return {
-    q,
-    intent: 'class',
-    sec: 'Where My Money Is',
-    a: `${name} is ${percent(share)} of your portfolio, about ${fmtL(val)}, spread over ${funds.length} fund${funds.length > 1 ? 's' : ''}. ${SHARE_HISTORY[name]} The biggest holding is ${funds.slice().sort((a, b) => b[1] - a[1])[0][0]}.`,
-    why: funds.map((h) => [h[0], `${fmtL(h[1] * 1e5)} · ${h[2]}%`]),
-    vis: ['hold', { i: ci }],
-    nx:
-      ci == 3
-        ? 'This is the part of your money that is not tied to the Indian market, and it is mostly US Tech.'
-        : ci == 4
-          ? 'Cash is the part you could get at today. Anything above what you might need soon is just waiting.'
-          : `Click the ${name} slice in "Where My Money Is" to keep this list on screen while you look at other cards.`,
-    r: ['al1', 'al2', 'ov2'],
-    hi: ['#sg' + ci],
-  };
-}
-
-function fundAnswer(q, s) {
-  let found = null;
-  HD.forEach((c, ci) =>
-    c.forEach((h) => {
-      const nm = h[0].toLowerCase(),
-        short = nm.replace(/ (index )?fund$| etf$/, '');
-      if (!found && (s.includes(nm) || (short.length > 4 && s.includes(short)))) found = { h, ci };
-    }),
-  );
-  if (!found) return null;
-  const { h, ci } = found,
-    total = totalValue(),
-    used = GL.filter((g) =>
-      g[5].some((x) => x[0].toLowerCase().startsWith(h[0].toLowerCase().split(' ').slice(0, 2).join(' '))),
-    ).map((g) => g[0]);
-  const gain = FUND_GAINS[h[0]];
-  return {
-    q,
-    intent: 'fund',
-    sec: 'Where My Money Is',
-    a: `You hold ${fmtL(h[1] * 1e5)} in ${h[0]}, which is ${percent(((h[1] * 1e5) / total) * 100)} of your portfolio and part of your ${AL[ci][0]} money.${gain ? ` It has added ${gain}.` : ''}${used.length ? ` It also sits inside your ${used.join(' and ')} goal${used.length > 1 ? 's' : ''}.` : ''}`,
-    why: [
-      ['Held', fmtL(h[1] * 1e5)],
-      ['Share of portfolio', percent(((h[1] * 1e5) / total) * 100)],
-      ['Asset class', AL[ci][0]],
-      [
-        '12-month gain',
-        gain ? gain.replace('about ', '').replace(' over 12 months', '') : 'not shown for this fund',
-      ],
-    ],
-    vis: ['hold', { i: ci }],
-    nx: `I only have totals for this fund, not its return against an index. That's the first thing worth checking if you're judging it.`,
-    r: ['pf2', 'pf1', 'al1'],
-    hi: ['#sg' + ci],
-  };
-}
-
-function marketFallAnswer(q, s, A) {
-  const pctMatch = /(\d+(?:\.\d+)?)\s?%/.exec(s),
-    fall = Math.min(Math.max(pctMatch ? +pctMatch[1] : 10, 1), 60);
-  const eq = classValue(0),
-    intl = classValue(3),
-    loss = ((eq + intl) * fall) / 100,
-    total = totalValue();
-  const hit = GL.map((g, i) => {
-    const t = g[5].reduce((a, h) => a + h[1], 0),
-      risky = g[5].filter((h) => [0, 3].includes(classOf(h[0]))).reduce((a, h) => a + h[1], 0);
-    return [g[0], t ? risky / t : 0, i];
-  }).filter((x) => x[1] > 0.01);
-  return {
-    q,
-    intent: 'marketfall',
-    sec: 'Where My Money Is',
-    a: `If shares fell ${fall}%, your Equity and International money would drop by about ${fmtL(loss)}. That is ${percent((loss / total) * 100)} of your portfolio, taking it from ${fmtL(total)} to about ${fmtL(total - loss)}. Debt, Gold and Cash would hold roughly steady, which is what cushions it.`,
-    why: [
-      ['Equity', fmtL((eq * fall) / 100) + ' lower'],
-      ['International', fmtL((intl * fall) / 100) + ' lower'],
-      ['Share of portfolio', percent((loss / total) * 100)],
-      ['New total', fmtL(total - loss)],
-    ].concat(hit.map((x) => ['In ' + x[0], Math.round(x[1] * 100) + '% of it moves with shares'])),
-    vis: [
-      'bars',
-      {
-        rows: [
-          ['Equity', (eq * fall) / 100],
-          ['International', (intl * fall) / 100],
-        ],
-      },
-    ],
-    nx: 'The goals closest to their dates, Travel and Emergency, hold almost nothing that moves with shares, so a fall hurts Home and Retirement most. Those are the ones with years to recover. This is an illustration, not a forecast.',
-    r: ['al1', 'eqq', 'go1'],
-    hi: ['#sg0', '#sg3'],
-  };
-}
-
-function monthlyInvestingAnswer(q) {
-  const rows = Object.entries(GOAL_PLAN).filter(([, p]) => p.monthly);
-  return {
-    q,
-    intent: 'monthly',
-    sec: 'Portfolio Overview',
-    a: `You invest ${fmt(MONTHLY_INVESTING)} a month. ${rows
-      .map(([n, p]) => `${fmt(p.monthly)} goes to ${n}`)
-      .join(', ')
-      .replace(
-        /, ([^,]*)$/,
-        ' and $1',
-      )}. Retirement gets nothing new right now, because Travel, Emergency and Home are using all of it.`,
-    why: rows
-      .map(([n, p]) => [n, fmt(p.monthly) + ' · ' + Math.round((p.monthly / MONTHLY_INVESTING) * 100) + '%'])
-      .concat([['Total', fmt(MONTHLY_INVESTING)]]),
-    vis: ['bars', { rows: rows.map(([n, p]) => [n, p.monthly]) }],
-    nx: 'Travel needs the most each month because its date is only a few months away. When Travel finishes in March, that ₹20,000 is free to go to Home.',
-    r: ['hm', 'go1', 'hw'],
-    hi: ['#g0', '#g1', '#g2'],
-  };
-}
-
-function portfolioTargetAnswer(q, target) {
-  const total = totalValue(),
-    sim = (rate) => {
-      let v = total,
-        m = 0;
-      while (v < target && m < 600) {
-        v = v * (1 + rate / 12) + MONTHLY_INVESTING;
-        m++;
-      }
-      return m;
-    };
-  if (target <= total) return null;
-  const m0 = sim(0),
-    m6 = sim(0.06),
-    m8 = sim(0.08),
-    m10 = sim(0.1);
-  return {
-    q,
-    intent: 'portfoliotarget',
-    sec: 'Portfolio Journey',
-    a: `Reaching ${fmtL(target)} from ${fmtL(total)}, investing ${fmt(MONTHLY_INVESTING)} a month, takes about ${span(m8)} if your money grows 8% a year, or ${span(m0)} if it does not grow at all.`,
-    why: [
-      ['Today', fmtL(total)],
-      ['Target', fmtL(target)],
-      ['At 6% a year', span(m6)],
-      ['At 8% a year', span(m8)],
-      ['At 10% a year', span(m10)],
-      ['No growth', span(m0)],
-    ],
-    vis: [
-      'bars',
-      {
-        rows: [
-          ['No growth', m0 / 12],
-          ['At 6%', m6 / 12],
-          ['At 8%', m8 / 12],
-          ['At 10%', m10 / 12],
-        ],
-        unit: 'years',
-      },
-    ],
-    nx: 'The growth rates are assumptions, not promises. Skipping SIPs, like October, stretches every one of these.',
-    r: ['pf1', 'pf2', 'ov1'],
-    hi: [],
-  };
-}
-
-function totalAnswer(q) {
-  const gain = ST.cur - ST.inv;
-  return {
-    q,
-    intent: 'total',
-    sec: 'Portfolio Journey',
-    a: `Your portfolio is worth ${fmt(ST.cur)} today. You've put in ${fmt(ST.inv)}, so you're ${fmt(gain)} ahead, which is ${((gain / ST.inv) * 100).toFixed(1)}%. In the last 3 months it grew from about ₹17.5L, mostly because of Gold.`,
-    why: [
-      ['Current value', fmt(ST.cur)],
-      ['You put in', fmt(ST.inv)],
-      ['Gain', fmt(gain)],
-      ['Return so far', ((gain / ST.inv) * 100).toFixed(1) + '%'],
-      ['XIRR', STATIC_STATS.xirr],
-    ],
-    vis: null,
-    nx: '',
-    r: ['ov1', 'pf1', 'pf2'],
-    hi: [],
-    per: [8, 11],
-  };
-}
-
-function skipContributionAnswer(q, s, A) {
-  const months = +((/(\d+)\s?months?/.exec(s) || [])[1] || 1);
-  const amt = Math.min(A.find((x) => x >= 500 && x <= 5e5) || MONTHLY_INVESTING, MONTHLY_INVESTING);
-  const missed = amt * months,
-    share = amt / MONTHLY_INVESTING,
-    delayWeeks = Math.max(1, Math.round(share * months * 4.3));
-  const goals = Object.entries(GOAL_PLAN)
-    .filter(([, p]) => p.monthly)
-    .map(([name, p]) => [name, p.monthly * share * months]);
-  const when = months > 1 ? `for ${months} months` : 'next month';
-  return {
-    q,
-    intent: 'skipcontribution',
-    sec: 'Portfolio Overview',
-    a: `Skipping ${fmt(amt)} ${when} is ${percent(share * 100)} of what you invest each month. Your portfolio would end up about ${fmt(missed)} lower than it otherwise would, which is ${percent((missed / totalValue()) * 100)} of its value, ${missed / totalValue() < 0.01 ? 'so the total barely moves' : 'a visible dent'}. The real effect is on your goals: spread evenly, each one finishes about ${delayWeeks} week${delayWeeks > 1 ? 's' : ''} later, and Travel has no slack before March.`,
-    why: [
-      ['Skipped', fmt(missed)],
-      ['Share of your monthly ₹45,000', percent(share * 100)],
-      ['Effect on portfolio value', percent((missed / totalValue()) * 100)],
-      ['Each goal slips by about', delayWeeks + ' week' + (delayWeeks > 1 ? 's' : '')],
-    ].concat(goals.map(([n, v]) => ['Short on ' + n, fmt(v)])),
-    vis: ['bars', { rows: goals }],
-    nx: 'One small miss is easy to recover. What hurts is missing a goal that has a date, like Travel in March, or missing several months in a row. Your October skip of ₹45,000 pushed Home back about 4 months. You can make a missed month up later with a one-off top-up.',
-    r: ['ac1', 'dl', 'go1'],
-    hi: ['#g0', '#g1', '#g2'],
-  };
-}
-
-function inflationAnswer(q) {
-  const retire = GL.findIndex((g) => g[0] == 'Retirement'),
-    years = 29,
-    target = GT[retire] * 1e5;
-  const real = target / Math.pow(1 + INFLATION_RATE, years),
-    pct = Math.round(INFLATION_RATE * 100);
-  return {
-    q,
-    intent: 'inflation',
-    sec: 'My Goals',
-    a: `Inflation quietly shrinks what a goal is worth. At ${pct}% a year, ${fmtL(target)} in ${years} years buys what about ${fmtL(real)} buys today. Put the other way, to match what ${fmtL(target)} buys today you would need about ${fmtL(target * Math.pow(1 + INFLATION_RATE, years))} by then.`,
-    why: [
-      ['Retirement target', fmtL(target)],
-      ['Years away', String(years)],
-      ['Assumed inflation', pct + '% a year'],
-      ["Worth in today's money", fmtL(real)],
-    ],
-    vis: ['progress', { goals: [retire] }],
-    nx: 'Nearer goals like Travel and Emergency barely feel inflation. For Retirement, it is a reason to review the target every few years. The inflation rate here is an assumption, not a forecast.',
-    r: ['ret', 'go1', 'hm'],
-    hi: ['#g' + retire],
-  };
+/* ---- Conversation memory: the last answer decides how a short follow-up is read ---- */
+const CONVO = { last: null };
+function gen(q, k) {
+  const prev = CONVO.last;
+  let r = matchQuestion(q, k, prev);
+  if (r.intent == 'none' || r.intent == 'needmore') r = followUp(q, prev) || r;
+  if (r.intent != 'none') CONVO.last = Object.assign({ intent: r.intent }, r.ctx || {});
+  return r;
 }
 
 // ---- js/session.js
@@ -3109,30 +3318,44 @@ function clearHi() {
     $$('#donut .seg').forEach((s, j) => s.classList.toggle('hot', j == curH));
   }
 }
+/* One conversation turn: question, a one-line answer, the fact behind it, a small infographic, what next. */
+function turnHTML(a, custom) {
+  const bits = [`<div class="ans">${esc(a.a)}</div>`];
+  if (a.fact) bits.push(`<div class="fact"><small>Why</small>${esc(a.fact)}</div>`);
+  if (a.vis) bits.push(`<div class="vis">${VIS[a.vis[0]](a.vis[1])}</div>`);
+  if (a.nx)
+    bits.push(
+      `<div class="next"><small>Next</small>${esc(a.nx)}</div>${a.acts ? `<div class="acts">${a.acts.map((x, i) => `<button class="act" data-a="${i}">${esc(x.l)}</button>`).join('')}</div>` : ''}`,
+    );
+  if (a.why && a.why.length)
+    bits.push(
+      `<details class="num"><summary>See the numbers</summary><div class="why">${a.why.map((w) => `<div><span>${esc(w[0])}</span><b>${esc(w[1])}</b></div>`).join('')}</div></details>`,
+    );
+  if (a.r && a.r.length)
+    bits.push(
+      `<div class="chips">${a.r
+        .slice(0, 3)
+        .map((r) => `<button class="chip" data-r="${r}">${esc(ANS[r].q)}</button>`)
+        .join('')}</div>`,
+    );
+  return (
+    `<summary><small>${custom ? 'You asked' : 'Question'}</small><h3>${esc(custom || a.q)}</h3><span class="gist">${esc(a.a)}</span></summary>` +
+    bits.map((h, i) => `<div class="lay" style="animation-delay:${i * 0.08}s">${h}</div>`).join('')
+  );
+}
+
+/* The drawer keeps the whole conversation: older turns fold up to their question and one-line answer. */
 function openAns(k, custom, sec, rel, obj) {
   readDone();
   const a = obj || ANS[k],
-    d = $('#drawer');
-  const L = [
-    `<div class="ans">${a.a}</div>${custom && !obj ? '<div class="note">This prototype has a limited set of answers, so this is the closest one available.</div>' : ''}`,
-  ];
-  if (a.why && a.why.length)
-    L.push(
-      `<small>The numbers</small><div class="why">${a.why.map((w) => `<div><span>${w[0]}</span><b>${w[1]}</b></div>`).join('')}</div>`,
-    );
-  if (a.vis) L.push(`<small>See it</small><div class="vis">${VIS[a.vis[0]](a.vis[1])}</div>`);
-  if (a.nx)
-    L.push(
-      `<small>What you could do</small><p class="nx">${a.nx}</p>${a.acts ? `<div class="acts">${a.acts.map((x, i) => `<button class="act" data-a="${i}">${x.l}</button>`).join('')}</div>` : ''}`,
-    );
-  if (a.r.length)
-    L.push(
-      `<small>${a.nx ? 'Keep going' : 'Try one of these'}</small><div class="chips">${a.r.map((r) => `<button class="chip" data-r="${r}">${ANS[r].q}</button>`).join('')}</div>`,
-    );
-  $('#dc').innerHTML =
-    `<small>${custom ? 'Your question' : 'Question'}</small><h3>${esc(custom || a.q)}</h3>` +
-    L.map((h, i) => `<div class="lay" style="animation-delay:${i * 0.12}s">${h}</div>`).join('');
-  $$('.chip').forEach(
+    d = $('#drawer'),
+    dc = $('#dc');
+  dc.querySelectorAll('details.turn').forEach((t) => (t.open = false));
+  const turn = document.createElement('details');
+  turn.className = 'turn';
+  turn.open = true;
+  turn.innerHTML = turnHTML(a, custom);
+  turn.querySelectorAll('.chip').forEach(
     (c) =>
       (c.onclick = () => {
         logEvent('Related Question Clicked', SEC[c.dataset.r] || 'Related', {
@@ -3142,13 +3365,15 @@ function openAns(k, custom, sec, rel, obj) {
         openAns(c.dataset.r, null, SEC[c.dataset.r] || sec, 1);
       }),
   );
-  $$('.act').forEach(
+  turn.querySelectorAll('.act').forEach(
     (b) =>
       (b.onclick = () => {
         const x = a.acts[+b.dataset.a];
         doAdd(x.gi, x.amt, null, 'preview', 'drawer');
       }),
   );
+  dc.appendChild(turn);
+  d.scrollTo({ top: d.scrollHeight, behavior: 'smooth' });
   if (!d.classList.contains('on')) {
     d.classList.add('on');
     $('#dash').classList.add('open');
