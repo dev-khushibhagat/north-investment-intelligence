@@ -5,8 +5,7 @@
 <title>Investment Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
+<style>:root {
   --bg: #fff;
   --card: #f6f6f7;
   --ink: #17181a;
@@ -1376,6 +1375,56 @@ textarea:focus-visible {
 #drawer .turn:first-child > summary {
   padding-right: 40px;
 }
+.chks {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}
+.chks input[type='text'] {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+.stars {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.stars button {
+  font-size: 28px;
+  line-height: 1;
+  background: none;
+  border: 0;
+  color: var(--line);
+  cursor: pointer;
+  padding: 2px;
+}
+.stars button.lit {
+  color: #e0a526;
+}
+.chks input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--acc);
+}
+.chks label {
+  text-align: left;
+}
 </style>
 </head><body>
 <noscript>This prototype needs JavaScript.</noscript>
@@ -1435,11 +1484,9 @@ textarea:focus-visible {
 <section id="s4" class="screen"><div class="wrap" style="padding-top:160px"><h1>Thank you.</h1><p class="lead">Your responses are recorded. You can close this tab.</p></div></section>
 <section id="s5" class="screen"><div class="ad" id="adm"></div></section>
 
-<script>
-// ---- js/config.js
-/* Prototype-wide configuration. Nothing else in the project hardcodes these values. */
+<script>/* Prototype-wide configuration. Nothing else in the project hardcodes these values. */
 const CONFIG = {
-  version: '2026-11-29-hellopm1',
+  version: '2026-11-29-hellopm2',
   analytics: {
     // Google Apps Script web app that writes to the research Google Sheet (see collect/collect.gs).
     // Leave empty to keep data in this browser's localStorage only.
@@ -1459,9 +1506,8 @@ const CONFIG = {
     ],
   },
 };
-
-// ---- js/utils.js
-/* Small shared helpers: DOM shortcuts, ids, escaping and rupee formatting. */
+</script>
+<script>/* Small shared helpers: DOM shortcuts, ids, escaping and rupee formatting. */
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -1508,9 +1554,8 @@ const ptf = (x) => (x < 10 ? x.toFixed(1) : x.toFixed(0));
 function fmtR(n) {
   return fmt(Math.round(n / 100) * 100);
 }
-
-// ---- js/analytics.js
-/*
+</script>
+<script>/*
  * Research analytics service. Every record the prototype collects goes through here,
  * and this is the only file that talks to the Google Apps Script endpoint.
  * Records are always kept in localStorage first (used by the #admin page), then
@@ -1583,9 +1628,8 @@ function logEvent(eventType, section = '', extra = {}) {
   }
   if (eventType != 'Session Timeout' && eventType != 'Page Hidden') resetIdle();
 }
-
-// ---- js/portfolioData.js
-/* All fictional portfolio data lives here. Amounts are in lakh unless noted. */
+</script>
+<script>/* All fictional portfolio data lives here. Amounts are in lakh unless noted. */
 const AL = [
   ['Equity', 46, '--c1'],
   ['Debt', 18, '--c2'],
@@ -1738,9 +1782,8 @@ const CHANGES = [
     effect: 'Effect: Mostly from Gold; Equity added little',
   },
 ];
-
-// ---- js/answers.js
-/*
+</script>
+<script>/*
  * Every written answer the prototype can give. Keep each one short. Fields, in the order the drawer shows them:
  *   q     Question
  *   a     Answer: ONE short sentence
@@ -2162,9 +2205,8 @@ const SEC = {
   emg: 'My Goals',
   ret: 'My Goals',
 };
-
-// ---- js/lexicon.js
-/*
+</script>
+<script>/*
  * Everything the engine knows about HOW people phrase questions, as data.
  * To teach it a new phrasing, add a cue here. No other file needs to change.
  *
@@ -2222,6 +2264,18 @@ const LEXICON = {
     advice: [
       [/should i|recommend|suggest|advise|rebalanc|book (some |the )?profit|\bsell\b|\bbuy\b|switch/, 3],
     ],
+    allocation: [
+      [
+        /for my age|\bmy age\b|age.*(equity|gold|debt|allocation|mix|split)|asset allocation|ideal (mix|allocation|split)|(what|how much).*(percent|%|proportion|split|mix).*(maintain|keep|hold|should)|how should i (split|divide|allocate)|should (my|the|i)\b.*(mix|split|allocation)|(mix|split|allocation).*\bshould\b/,
+        6,
+      ],
+    ],
+    capacity: [
+      [
+        /how much (can|could|may) i (safely |still )?(remove|withdraw|take|spare|spend|pull|draw|use)|how much .*(remove|spare|take out|withdraw)/,
+        4,
+      ],
+    ],
     inflation: [[/inflation|purchasing power|real value|today'?s (money|terms|rupees)/, 5]],
     monthly: [
       [
@@ -2238,6 +2292,8 @@ const LEXICON = {
   },
   // When two asks tie, the earlier one wins.
   askPriority: [
+    'allocation',
+    'capacity',
     'compare',
     'rank',
     'why',
@@ -2255,7 +2311,8 @@ const LEXICON = {
   ],
   // "What if" cues.
   scenarios: {
-    withdraw: /withdraw|redeem|\bpull|take out|liquidat|cash out|come from|need(ed)? \S+ (urgently|suddenly)/,
+    withdraw:
+      /withdraw|redeem|\bpull|take\b[^.?]{0,15}\bout|remove|\bspare\b|\bspend\b|liquidat|cash out|come from|need(ed)? \S+ (urgently|suddenly)/,
     fall: /(fall|drop|crash|decline|correction|plunge|tank)/,
     fallContext: /(market|shares?|stocks?|equity|nifty|sensex|\d\s?%)/,
     skip: /\b(skip|miss|pause|stop|delay|don'?t|do not|not|without)\b[^.?]*\b(invest|sip|contribut|put|deposit|saving|month)/,
@@ -2279,9 +2336,8 @@ const LEXICON = {
   // Starts of messages that lean on the previous answer.
   followUpStarts: /^(and|what about|how about|then|so|ok|okay|also|what if|same|but)\b/,
 };
-
-// ---- js/world.js
-/*
+</script>
+<script>/*
  * A read-only model of the live portfolio, plus helpers that answer "what if" on a copy of it.
  * Renderers in compose.js read from snapshotWorld(); they never touch the dashboard state directly.
  */
@@ -2404,9 +2460,8 @@ const SCENARIO_EFFECTS = {
 };
 const applyScenario = (world, type, params) =>
   SCENARIO_EFFECTS[type] ? SCENARIO_EFFECTS[type](world, params) : world;
-
-// ---- js/understand.js
-/*
+</script>
+<script>/*
  * Step 1 of answering: read a question into a frame.
  *   subject   { type: 'goal' | 'class' | 'fund' | 'portfolio', i, ... }  what it is about
  *   ask       'status' | 'gain' | 'share' | ...                           what the person wants to know
@@ -2442,11 +2497,36 @@ function scoreAsk(s) {
   return { best, scores };
 }
 
+// "next month" = when the money moves; "next to next month" / "in 3 months" = when the goal must be funded.
+function timingOf(s) {
+  let horizon = 0;
+  const s2 = s.replace(/next to next month|month after next|in (two|2) months/, () => ((horizon = 2), '@@'));
+  const m = /in (\d+) months/.exec(s2);
+  if (m) horizon = +m[1];
+  return { ahead: /next month/.test(s2) ? 1 : 0, horizon };
+}
+
 function detectScenario(s, nums, ents) {
   const L = LEXICON.scenarios,
     { A, Y, months, pct } = nums;
   const amount = A.find((x) => x >= 500 && x <= 5e7);
-  if (L.withdraw.test(s)) return { type: 'withdraw', amount: A[0] };
+  // "invest / withdraw ₹X a month for N years" about the whole portfolio.
+  const monthlyAmount = A.find((x) => x >= 500 && x <= 5e5);
+  if (
+    monthlyAmount &&
+    Y > 0 &&
+    Y <= 50 &&
+    L.monthly.test(s) &&
+    !ents.goals.length &&
+    /(invest|put|add|save|sip|withdraw|take out|remove|spend|draw|pull)\s*(about |around )?(₹|rs\.?\s?)?\d/.test(s)
+  )
+    return {
+      type: 'cashflow',
+      amount: monthlyAmount,
+      years: Y,
+      sign: /withdraw|take out|remove|spend|draw|pull/.test(s) ? -1 : 1,
+    };
+  if (L.withdraw.test(s)) return Object.assign({ type: 'withdraw', amount: A[0] }, timingOf(s));
   if (L.fall.test(s) && L.fallContext.test(s)) return { type: 'fall', pct: pct || 10 };
   if (L.skip.test(s) && (months || !A.length || /invest|sip|contribut/.test(s)))
     return { type: 'skip', months: months || 1, amount: amount };
@@ -2485,7 +2565,7 @@ function mergeScenario(prev, nums) {
     else if (amount) next.amount = amount;
   } else if (prev.type == 'fall') {
     if (pct) next.pct = pct;
-  } else if (prev.type == 'plan') {
+  } else if (prev.type == 'plan' || prev.type == 'cashflow') {
     if (amount) next.amount = amount;
     if (Y) next.years = Y;
   } else if (amount) next.amount = amount;
@@ -2496,9 +2576,12 @@ function understand(q, prev) {
   const s = q.toLowerCase(),
     A = amts(q),
     Y = yrsOf(q);
+  const ageM =
+    /(?:\bi am|\bi'm|\bage[d]?|\bturning)\s*(\d{2})\b/.exec(s) || /\b(\d{2})\s*(?:years? old|yrs? old|y\/o)/.exec(s);
   const nums = {
+    age: ageM ? +ageM[1] : 0,
     A,
-    Y,
+    Y: ageM && /old|y\/o/.test(ageM[0]) ? 0 : Y,
     months: +((/(\d+)\s?months?/.exec(s) || [])[1] || 0),
     pct: +((/(\d+(?:\.\d+)?)\s?%/.exec(s) || [])[1] || 0),
   };
@@ -2507,6 +2590,10 @@ function understand(q, prev) {
     subject = pickSubject(ents);
   const { best, scores } = scoreAsk(s);
   let ask = best;
+  if (!ask && prev && prev.ask == 'allocation' && /^\D*\d{2}\D*$/.test(s) && s.split(/\s+/).length <= 6) {
+    ask = 'allocation';
+    nums.age = nums.age || +(/(\d{2})/.exec(s)[1]);
+  }
   if (ask == 'compare' && !(subject && subject.all && subject.all.length > 1))
     ask = LEXICON.askPriority.find((a) => a != 'compare' && scores[a]) || null;
   const strongRank =
@@ -2550,11 +2637,11 @@ function understand(q, prev) {
     subject = prev.subject;
     inherited = true;
   }
-  return { q, s, ask, scores, subject, scenario, ents, nums, inherited };
+  const age = nums.age || (ask == 'allocation' && prev && prev.age) || 0;
+  return { q, s, ask, scores, subject, scenario, ents, nums, inherited, age };
 }
-
-// ---- js/compose.js
-/*
+</script>
+<script>/*
  * Step 3 of answering: templates. Each renderer turns a result into the short answer shape
  * { a: answer, fact: the consequence, nx: what next, why: detail rows, vis: infographic, r: related }.
  * Renderers read the portfolio through snapshotWorld() and the plan data, never from the question text.
@@ -3454,8 +3541,281 @@ function describeAnswer(q, subject) {
   return totalAnswer(q);
 }
 
-// ---- js/questionEngine.js
-/*
+/* ---- Future "what if I take money out / put money in" answers ---- */
+const monthsUntil = (label) => {
+  const m = /([A-Za-z]{3}) (\d{4})/.exec(label);
+  if (!m) return 0;
+  return (
+    (+m[2] - PORTFOLIO_AS_OF.getFullYear()) * 12 + MONTH_NAMES.indexOf(m[1]) - PORTFOLIO_AS_OF.getMonth()
+  );
+};
+const slip = (m) =>
+  m < 1 ? plural(Math.max(1, Math.round(m * 4.3)), 'week') : plural(Math.round(m), 'month');
+
+// How much can come out of a goal, and what taking some out costs: the date it slips to, or the extra saving that holds it.
+function goalWithdrawAnswer(q, gi, amount, sc) {
+  const g = snapshotWorld().goals[gi],
+    name = g.name,
+    ahead = (sc && sc.ahead) || 0;
+  if (name == 'Retirement') {
+    const pr = retirementProjection(gi, 0),
+      n = GOAL_PLAN.Retirement.years * 12,
+      growth = Math.pow(1 + ASSUMED_RETURN / 12, n),
+      w = amount || 1e5;
+    return {
+      q,
+      intent: 'goalwithdraw',
+      sec: 'My Goals',
+      ctx: { gi },
+      a: amount
+        ? `Taking ${fmt(w)} out of Retirement now would cost about ${fmtL(w * growth)} at retirement.`
+        : `Nothing is spare: Retirement is already ${fmtL(pr.gap)} short of its target.`,
+      fact: `Money left in for ${pr.years} years grows about ${(growth).toFixed(1)}×, so every ₹1L taken out now is about ${fmtL(1e5 * growth)} less later.`,
+      nx: `To still hit ${fmtL(pr.target)}, the step-up would rise from ${fmtR(pr.stepUp)} to about ${fmtR(pr.stepUp + (w * growth) / (growth > 1 ? (growth - 1) / (ASSUMED_RETURN / 12) : 1))} a month.`,
+      why: [
+        ['Saved so far', fmtL(g.current)],
+        ['Target', fmtL(g.target)],
+        ['Projected at this pace', fmtL(pr.fv)],
+        ['Taken out', fmt(w)],
+        ['Lost by retirement', fmtL(w * growth)],
+      ],
+      vis: [
+        'bars',
+        {
+          unit: 'lakh',
+          rows: [
+            ['Today', w],
+            ['At retirement', w * growth],
+          ],
+        },
+      ],
+      r: ['ret', 'go1', 'hw'],
+      hi: ['#g' + gi],
+    };
+  }
+  const D = monthsUntil(g.deadline),
+    H = (sc && sc.horizon) || D,
+    label = sc && sc.horizon ? monthLabel(H) : g.deadline,
+    when = ahead ? 'next month' : 'now',
+    R = g.remaining,
+    months = g.months,
+    capacity = Math.max(0, R * (H / months - 1));
+  const monthsAfter = (w) => months * ((R + w) / R),
+    paceFor = (w) => (H == D ? g.needed * ((R + w) / R) : g.monthly * (monthsAfter(w) / H)),
+    spread = H > ahead ? H / (H - ahead) : 1,
+    catchUp = (w) => (paceFor(w) - g.monthly) * spread,
+    costOf = (w) => (paceFor(w) - paceFor(0)) * spread;
+  const behind = months > H * 1.02;
+  const base = {
+    q,
+    intent: 'goalwithdraw',
+    sec: 'My Goals',
+    ctx: { gi, amount },
+    hi: ['#g' + gi],
+    r: ['go1', 'dl', 'hm'],
+  };
+  if (!amount) {
+    const t = 10000;
+    return Object.assign(base, {
+      a:
+        capacity >= 1000
+          ? `About ${fmtR(capacity)} can come out of ${name} ${when} and it still reaches ${label}.`
+          : behind
+            ? `Nothing: to be ready by ${label}, ${name} needs ${fmtR(paceFor(0))} a month and you save ${fmt(g.monthly)}.`
+            : `Nothing without a trade-off: ${name} is saving exactly what it needs for ${label}.`,
+      fact: `Every ${fmt(t)} you take out costs about ${fmtR(costOf(t))} more a month, or delays it by about ${slip(monthsAfter(t) - months)}.`,
+      nx: `Tell me an amount, like ${fmtR(t * 2)}, and I'll show the exact cost.`,
+      why: [
+        ['Saved so far', fmtL(g.current) + ' of ' + fmtL(g.target)],
+        ['You save now', fmt(g.monthly) + '/month'],
+        ['Needed for ' + label, fmtR(paceFor(0)) + '/month'],
+        ['Spare today', fmtR(capacity)],
+        ['Cost of ₹10,000 out', `+${fmtR(costOf(t))}/month or ${slip(monthsAfter(t) - months)} later`],
+      ],
+      vis: [
+        'bars',
+        {
+          rows: [
+            ['Spare now', capacity],
+            ['Cost of ₹10K out (extra/month)', costOf(t)],
+          ],
+        },
+      ],
+    });
+  }
+  const ok = amount <= capacity,
+    extra = Math.max(catchUp(amount), 0);
+  return Object.assign(base, {
+    a: ok
+      ? `Yes: taking ${fmt(amount)} out of ${name} ${when} still leaves it ready by ${label}.`
+      : `Taking ${fmt(amount)} out of ${name} ${when} would leave it behind for ${label}.`,
+    fact: ok
+      ? `It only uses the ${fmtR(capacity)} that ${name} has to spare.`
+      : `To still make ${label} you'd save about ${fmtR(g.monthly + extra)} a month instead of ${fmt(g.monthly)}, or let the date slip about ${slip(monthsAfter(amount) - Math.min(months, H))}.`,
+    nx: ok
+      ? 'That leaves little room for a second withdrawal.'
+      : capacity >= 1000
+        ? `You could also take less: ${fmtR(capacity)} is the most that keeps the date.`
+        : 'Nothing can come out without either saving more each month or accepting a later date.',
+    why: [
+      ['Saved so far', fmtL(g.current) + ' of ' + fmtL(g.target)],
+      ['Taken out ' + when, fmt(amount)],
+      ['Spare before the date slips', fmtR(capacity)],
+      ['You save now', fmt(g.monthly) + '/month'],
+      ['To keep ' + label, fmtR(g.monthly + extra) + '/month'],
+    ],
+    vis: [
+      'bars',
+      {
+        rows: [
+          ['You save now', g.monthly],
+          ['Needed after withdrawal', g.monthly + extra],
+        ],
+      },
+    ],
+  });
+}
+
+// What mix people commonly hold at a given age. A rule of thumb, shown next to the real mix.
+function allocationAnswer(q, age) {
+  const w = snapshotWorld(),
+    sh = (i) => w.classes[i].share,
+    mine = { shares: sh(0) + sh(3), gold: sh(2), safe: sh(1) + sh(4) };
+  if (!age || age < 18 || age > 90)
+    return {
+      q,
+      intent: 'allocation',
+      sec: 'Where My Money Is',
+      a: 'It depends on your age. How old are you?',
+      fact: `Right now you hold ${percent(mine.shares)} in shares, ${percent(mine.gold)} in gold and ${percent(mine.safe)} in debt and cash.`,
+      nx: 'Reply with just your age, like "32".',
+      r: ['al1', 'go1', 'ov2'],
+    };
+  const lo = Math.max(100 - age, 20),
+    hi = Math.min(120 - age, 90),
+    gold = [5, 15],
+    guide = { shares: (lo + hi) / 2, gold: 10 };
+  guide.safe = 100 - guide.shares - guide.gold;
+  const place = (v, a, b) => (v < a ? 'below' : v > b ? 'above' : 'inside');
+  const sP = place(mine.shares, lo, hi),
+    gP = place(mine.gold, gold[0], gold[1]);
+  const phr = (n, p, r) => (p == 'inside' ? `${n} is inside the range` : `${n} is ${p} it (${r})`);
+  return {
+    q,
+    intent: 'allocation',
+    sec: 'Where My Money Is',
+    ctx: { age },
+    a: `A common rule of thumb at ${age}: about ${lo}–${hi}% in shares, ${gold[0]}–${gold[1]}% in gold, and the rest in debt and cash.`,
+    fact: `Yours: ${percent(mine.shares)} shares, ${percent(mine.gold)} gold, ${percent(mine.safe)} debt and cash. Shares ${sP == 'inside' ? 'sit inside the range' : sP + ' the range'}; gold ${gP == 'inside' ? 'sits inside it' : gP + ' it'}.`,
+    nx: 'Money needed within 3 years usually sits in debt and cash whatever the age. This is a guide, not advice to change anything.',
+    why: [
+      ['Rule of thumb', `shares ${100 - age}–${120 - age}% (100 minus age, up to 120 minus age)`],
+      ['Shares', `${percent(mine.shares)} yours · ${lo}–${hi}% guide`],
+      ['Gold', `${percent(mine.gold)} yours · ${gold[0]}–${gold[1]}% guide`],
+      ['Debt and cash', `${percent(mine.safe)} yours · ${Math.round(guide.safe)}% guide`],
+      ['Counted as shares', 'Equity and International'],
+    ],
+    vis: [
+      'bars',
+      {
+        unit: 'percent',
+        rows: [
+          ['Guide: shares', guide.shares],
+          ['Yours: shares', mine.shares],
+          ['Guide: gold', guide.gold],
+          ['Yours: gold', mine.gold],
+          ['Guide: debt+cash', guide.safe],
+          ['Yours: debt+cash', mine.safe],
+        ],
+      },
+    ],
+    r: ['al1', 'go1', 'ov2'],
+    hi: ['#sg0', '#donut'],
+  };
+}
+
+// "If I invest / withdraw ₹X a month for N years": the whole portfolio, compared with carrying on as now.
+function cashflowAnswer(q, amount, years, sign) {
+  const n = years * 12,
+    r = ASSUMED_RETURN / 12,
+    g = Math.pow(1 + r, n),
+    ann = (g - 1) / r,
+    v0 = totalValue();
+  const base = v0 * g + MONTHLY_INVESTING * ann,
+    net = MONTHLY_INVESTING + sign * amount,
+    end = v0 * g + net * ann;
+  let runOut = 0;
+  if (end < 0) {
+    let v = v0;
+    for (let m = 1; m <= n && v > 0; m++) {
+      v = v * (1 + r) + net;
+      if (v <= 0) runOut = m;
+    }
+  }
+  const word = sign > 0 ? 'investing' : 'withdrawing';
+  return {
+    q,
+    intent: 'cashflow',
+    sec: 'Where My Money Is',
+    ctx: { amount, years, sign },
+    a: runOut
+      ? `${sign > 0 ? 'Investing' : 'Withdrawing'} ${fmt(amount)} a month would use up the portfolio in about ${span(runOut)}.`
+      : `${sign > 0 ? 'Investing' : 'Withdrawing'} ${fmt(amount)} a month for ${plural(years, 'year')} takes it to about ${fmtL(end)}, ${sign > 0 ? 'about ' + fmtL(end - base) + ' more' : 'about ' + fmtL(base - end) + ' less'} than carrying on as now.`,
+    fact: `Carrying on with your ${fmt(MONTHLY_INVESTING)} a month reaches about ${fmtL(base)}. Assumes ${ASSUMED_RETURN * 100}% a year, not a forecast.`,
+    nx: sign > 0 ? 'Check it comes from spare income, not from your goals.' : 'Withdrawals early on cost the most, since that money stops growing.',
+    why: [
+      ['Portfolio today', fmtL(v0)],
+      ['Your monthly investing', fmt(MONTHLY_INVESTING)],
+      [`With ${word} ${fmt(amount)}`, fmt(net) + ' net a month'],
+      [`After ${plural(years, 'year')}`, fmtL(Math.max(end, 0))],
+      ['If you carry on as now', fmtL(base)],
+    ],
+    vis: [
+      'bars',
+      {
+        unit: 'lakh',
+        rows: [
+          ['Today', v0],
+          ['Carry on as now', base],
+          ['With this change', Math.max(end, 0)],
+        ],
+      },
+    ],
+    r: ['hm', 'ov1', 'go1'],
+    hi: ['#st-monthly'],
+  };
+}
+
+// Portfolio-level "how much can I take out": what is not earmarked for a goal.
+function freeMoneyAnswer(q) {
+  const w = snapshotWorld(),
+    earmarked = sumOf(w.goals, (g) => g.current),
+    free = Math.max(w.total - earmarked, 0);
+  return {
+    q,
+    intent: 'freemoney',
+    sec: 'Where My Money Is',
+    a: `About ${fmtR(free)} isn't set aside for any goal.`,
+    fact: `${fmtL(earmarked)} of your ${fmtL(w.total)} is already earmarked for Travel, Emergency, Home and Retirement.`,
+    nx: 'Taking more than that means delaying a goal. Name a goal and an amount and I\'ll show the cost.',
+    why: [
+      ['Portfolio', fmtL(w.total)],
+      ...w.goals.map((g) => [g.name, fmtL(g.current)]),
+      ['Not earmarked', fmtR(free)],
+    ],
+    vis: [
+      'bars',
+      {
+        unit: 'lakh',
+        rows: [...w.goals.map((g) => [g.name, g.current]), ['Free', free]],
+      },
+    ],
+    r: ['go1', 'ov2', 'al1'],
+    hi: ['#goals'],
+  };
+}
+</script>
+<script>/*
  * The answering pipeline for any question, with no hardcoded question list:
  *   1. understand.js   reads the question into a frame { subject, ask, scenario } using lexicon.js
  *   2. world.js        models the live portfolio and applies "what if" changes
@@ -3496,7 +3856,11 @@ function answerScenario(q, f) {
     gi = sub && sub.type == 'goal' ? sub.i : -1;
   switch (sc.type) {
     case 'withdraw':
+      if (gi >= 0) return goalWithdrawAnswer(q, gi, sc.amount || 0, sc);
+      if (f.ask == 'capacity' && !sc.amount) return freeMoneyAnswer(q);
       return withdrawAnswer(q, sc.amount ? [sc.amount] : []);
+    case 'cashflow':
+      return cashflowAnswer(q, sc.amount, sc.years, sc.sign);
     case 'fall':
       return gi >= 0 ? goalFallAnswer(q, gi, sc.pct) : marketFallAnswer(q, sc.pct);
     case 'skip':
@@ -3524,6 +3888,7 @@ function answerScenario(q, f) {
 function answerAsk(q, f) {
   const sub = f.subject,
     ask = f.ask;
+  if (ask == 'allocation') return allocationAnswer(q, f.age);
   if (ask == 'inflation') return inflationAnswer(q);
   if (ask == 'monthly') return monthlyInvestingAnswer(q);
   if (ask == 'compare' && sub && sub.all && sub.all.length > 1) return compareAnswer(q, sub);
@@ -3572,13 +3937,12 @@ function gen(q, k) {
     r = SIMPLE(q, k, "I can't answer that one yet, but I've noted it down. Try one of these.", 'none');
     r.debug = frameDebug(f);
   } else {
-    CONVO.last = { subject: f.subject, ask: f.ask, scenario: f.scenario };
+    CONVO.last = { subject: f.subject, ask: f.ask, scenario: f.scenario, age: f.age };
   }
   return r;
 }
-
-// ---- js/session.js
-/* Participant and session state: start, idle timeout, screen changes, end. */
+</script>
+<script>/* Participant and session state: start, idle timeout, screen changes, end. */
 let P = null,
   S = null,
   dashT = 0,
@@ -3674,9 +4038,8 @@ addEventListener('pagehide', () => {
     endSession(false);
   }
 });
-
-// ---- js/ui.js
-/* Dashboard rendering: stats, allocation donut, goal cards, journey chart and hover thoughts. */
+</script>
+<script>/* Dashboard rendering: stats, allocation donut, goal cards, journey chart and hover thoughts. */
 let pinI = -1,
   curH = -1,
   ctxT,
@@ -3848,9 +4211,8 @@ $('#line').innerHTML =
         `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${M[i]}: ₹${V[i]}L</title></circle><text x="${p[0]}" y="196" text-anchor="middle">${M[i]}</text>`,
     )
     .join('');
-
-// ---- js/drawer.js
-/* The answer drawer: four layers (answer, numbers, visual, what next) and related questions. */
+</script>
+<script>/* The answer drawer: four layers (answer, numbers, visual, what next) and related questions. */
 let drawerAcc = 0;
 function readDone() {
   const ms = drawerAcc + (drawerT ? Date.now() - drawerT : 0);
@@ -3930,7 +4292,8 @@ const VIS = {
     );
   },
   bars: (p) => {
-    const val = (r) => (p.unit == 'years' ? r[1].toFixed(1) + ' yrs' : fmt(r[1]));
+    const val = (r) =>
+      p.unit == 'years' ? r[1].toFixed(1) + ' yrs' : p.unit == 'percent' ? Math.round(r[1]) + '%' : p.unit == 'lakh' ? fmtL(r[1]) : fmt(r[1]);
     const m = Math.max(...p.rows.map((r) => r[1]));
     return p.rows
       .map(
@@ -4065,9 +4428,8 @@ $('#dx').onclick = closeDrawer;
 document.addEventListener('keydown', (e) => {
   if (e.key == 'Escape' && !e.target.closest('.bub')) closeDrawer();
 });
-
-// ---- js/bubbles.js
-/* Thought bubbles: contextual ones planted on hover, and the editable question bubbles. */
+</script>
+<script>/* Thought bubbles: contextual ones planted on hover, and the editable question bubbles. */
 function plant(secName, key) {
   const w = $('.card[data-sec="' + secName + '"] .bubs');
   if (!w || w.querySelector('.ed')) return;
@@ -4160,9 +4522,8 @@ function editBub(b) {
     send();
   };
 }
-
-// ---- js/updates.js
-/* "Tell me what you did" updates, what-if previews with undo, the composer bar and voice input. */
+</script>
+<script>/* "Tell me what you did" updates, what-if previews with undo, the composer bar and voice input. */
 function restore(sn) {
   const o = JSON.parse(sn);
   HD.length = 0;
@@ -4412,47 +4773,38 @@ else
       $('#mic').classList.remove('on');
     }
   };
-
-// ---- js/feedback.js
-/* Docked feedback panel with autosave. */
+</script>
+<script>/* Docked feedback panel with autosave. */
 let askedN = 0,
   typedN = 0,
   rate = 0,
-  nat = 0,
+  trust = 0,
   svStarted = false,
   svWas = false,
   svOpen = innerWidth >= 1100,
   svT;
-const SVN = [
-  [
-    'f1',
-    'In your own words, what do you think this product is trying to help you do?',
-    'Don’t mention product names or AI.',
-  ],
-  ['f2', 'Was there any moment where you weren’t sure what to do next?'],
-  ['f3', 'Was there something you wanted to know about the portfolio but couldn’t ask or couldn’t find?'],
+const USES = [
+  'Before making an investment',
+  'While reviewing my portfolio',
+  'Before withdrawing money',
+  'While planning a financial goal',
+  'After hearing market news',
+  'I wouldn’t use it',
 ];
-const L4 = ['Definitely wouldn’t', 'Probably wouldn’t', 'Not sure', 'Probably would', 'Definitely would'],
-  L6 = [
-    'Much less natural',
-    'Slightly less natural',
-    'About the same',
-    'Slightly more natural',
-    'Much more natural',
-  ];
+const L4 = ['Definitely wouldn’t', 'Probably wouldn’t', 'Not sure', 'Probably would', 'Definitely would'];
 const sc = (id, q, L) =>
   `<label class="f">${q}</label><div class="sc2" id="${id}">${L.map((x, i) => `<button type="button" data-v="${i + 1}"><b>${i + 1}</b>${x}</button>`).join('')}</div>`;
+const stars = (id, q) =>
+  `<label class="f">${q}</label><div class="stars" id="${id}" role="radiogroup">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} of 5">★</button>`).join('')}</div><div class="sub" style="display:flex;justify-content:space-between;font-size:11px"><span>Didn’t trust</span><span>Fully trusted</span></div>`;
 const tx = (id, q, h) =>
   `<label class="f">${q}${h ? `<span class="sub" style="display:block;font-weight:400">${h}</span>` : ''}<textarea id="${id}"></textarea></label>`;
 $('#svp').innerHTML =
   `<div class="rail"><i></i><span>Share your feedback</span></div><div class="in"><div class="hd"><div><h2>Your thoughts</h2><p>Answer as you go. The workspace stays fully visible.</p></div><button id="svx" aria-label="Collapse feedback">‹</button></div>
-<div class="body">${tx('f1', SVN[0][1], SVN[0][2])}${tx('f2', SVN[1][1])}${tx('f3', SVN[2][1])}${sc('sc4', 'Imagine this worked with your own portfolio. How likely would you be to use it before making an investment decision?', L4)}${tx('f5', 'What is the biggest reason for your answer?')}<div id="nq" style="display:none">${sc('sc6', 'Did interacting through questions feel more natural than looking through charts and numbers alone? (optional)', L6)}</div><div id="nb">${tx('f7', 'Did you notice the thought bubbles on the dashboard? What did you think they were for? (optional)')}</div></div>
+<div class="body"><label class="f">1. When would you use something like this?</label><div class="chks" id="uses">${USES.map((u, i) => `<label><input type="checkbox" value="${u}">${u}</label>`).join('')}<label><input type="checkbox" value="Other" id="uo">Other</label><input type="text" id="uot" placeholder="Other…" style="display:none"></div>
+${stars('st', '2. How much did you trust the answers?')}${tx('f2', 'What made you trust or doubt them?')}${tx('f3', '3. What question did you still want answered?')}${tx('f4', '4. What would this need before you’d use it with your own portfolio?')}${sc('sc4', '5. If this worked with your own portfolio, how likely are you to use it before making an investment?', L4)}${tx('f5', 'Why?')}</div>
 <div class="ft"><div class="pg" id="pg"></div><button class="btn" id="sub" disabled>Submit feedback</button></div></div>`;
-function updateGate() {
-  $('#nq').style.display = askedN ? '' : 'none';
-  $('#nb').style.display = askedN ? 'none' : '';
-  if (!askedN) nat = 0;
-}
+function updateGate() {}
+const useList = () => $$('#uses input[type=checkbox]:checked').map((c) => c.value);
 function layout() {
   $('#svp').classList.toggle('col', !svOpen);
   $('#dash').classList.toggle('svo', svOpen);
@@ -4465,25 +4817,31 @@ function setSv(o, why) {
   logEvent(o ? 'Feedback Panel Opened' : 'Feedback Panel Collapsed', '', { m: { via: why } });
 }
 function prog() {
-  const n = ['f1', 'f2', 'f3', 'f5'].filter((k) => $('#' + k).value.trim()).length + (rate ? 1 : 0);
-  $('#pg').textContent = n + ' of 5 answered' + (rate ? '' : ' · question 4 is required');
+  const n =
+    (useList().length ? 1 : 0) +
+    (trust ? 1 : 0) +
+    ['f2', 'f3', 'f4', 'f5'].filter((k) => $('#' + k).value.trim()).length +
+    (rate ? 1 : 0);
+  $('#pg').textContent = n + ' of 7 answered' + (rate ? '' : ' · question 5 is required');
   $('#sub').disabled = !rate;
 }
 function draft(final) {
-  const d = {
-    participantId: P.participantId,
-    rating: rate || null,
-    thoughts: $('#f1').value,
-    confusing: $('#f2').value,
-    missing: $('#f3').value,
-    reason: $('#f5').value,
-    naturalness: askedN ? nat || null : null,
-    questionsAsked: askedN,
-    typedQuestions: typedN,
-    build: CONFIG.version,
-    noticedBubbles: $('#f7').value,
-    updatedAt: Date.now(),
-  };
+  const u = useList(),
+    d = {
+      participantId: P.participantId,
+      useCases: u.join('; '),
+      useCaseOther: u.includes('Other') ? $('#uot').value : '',
+      trust: trust || null,
+      trustWhy: $('#f2').value,
+      wantedAnswer: $('#f3').value,
+      needsBeforeUse: $('#f4').value,
+      rating: rate || null,
+      reason: $('#f5').value,
+      questionsAsked: askedN,
+      typedQuestions: typedN,
+      build: CONFIG.version,
+      updatedAt: Date.now(),
+    };
   if (final) {
     d.submittedAt = Date.now();
     d.final = true;
@@ -4499,7 +4857,14 @@ function touch() {
   svT = setTimeout(() => draft(false), 800);
   prog();
 }
-['f1', 'f2', 'f3', 'f5', 'f7'].forEach((k) => $('#' + k).addEventListener('input', touch));
+['f2', 'f3', 'f4', 'f5', 'uot'].forEach((k) => $('#' + k).addEventListener('input', touch));
+$$('#uses input[type=checkbox]').forEach(
+  (c) =>
+    (c.onchange = () => {
+      $('#uot').style.display = $('#uo').checked ? '' : 'none';
+      touch();
+    }),
+);
 const bind = (id, cb) =>
   $$('#' + id + ' button').forEach(
     (b) =>
@@ -4510,7 +4875,10 @@ const bind = (id, cb) =>
       }),
   );
 bind('sc4', (v) => (rate = v));
-bind('sc6', (v) => (nat = v));
+bind('st', (v) => {
+  trust = v;
+  $$('#st button').forEach((x) => x.classList.toggle('lit', +x.dataset.v <= v));
+});
 $('#svx').onclick = (e) => {
   e.stopPropagation();
   setSv(false, 'button');
@@ -4529,16 +4897,15 @@ $('#sub').onclick = () => {
   logEvent('Finish Clicked');
   draft(true);
   logEvent('Feedback Submitted', ' ', {
-    m: { rating: rate, naturalness: askedN ? nat || null : null, questionsAsked: askedN },
+    m: { rating: rate, trust: trust || null, questionsAsked: askedN },
   });
   endSession(true);
   show(4);
 };
 prog();
 layout();
-
-// ---- js/admin.js
-/* Researcher view (open the site with #admin): metrics, per-participant answers, exports. */
+</script>
+<script>/* Researcher view (open the site with #admin): metrics, per-participant answers, exports. */
 // ---- Researcher metrics: open this page with #admin
 function admin() {
   show(5);
@@ -4580,11 +4947,10 @@ function admin() {
     ],
     ['Avg time reading answers', f(avg(by('Answer Read').map((e) => e.metadata.ms)))],
     ['Avg likelihood to use (1–5)', avg(F.filter((x) => x.rating).map((x) => x.rating)).toFixed(1)],
+    ['Avg trust in answers (1–5)', F.filter((x) => x.trust).length ? avg(F.filter((x) => x.trust).map((x) => x.trust)).toFixed(1) : '–'],
     [
-      'Avg “more natural” (1–5)',
-      F.filter((x) => x.naturalness).length
-        ? avg(F.filter((x) => x.naturalness).map((x) => x.naturalness)).toFixed(1)
-        : '–',
+      'Most common use case',
+      t(top(cnt(F.flatMap((x) => (x.useCases ? String(x.useCases).split('; ') : []))))),
     ],
   ];
   $('#adm').innerHTML =
@@ -4629,16 +4995,16 @@ function adminExtra() {
     const s = Ss.find((x) => x.participantId == p.participantId) || {},
       fb = F.find((x) => x.participantId == p.participantId),
       n = E.filter((e) => e.participantId == p.participantId && e.eventType == 'Bubble Clicked').length;
-    return `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${esc(p.name)} <span class="sub">· segment ${p.segmentIndex} · ${s.completed ? 'completed' : 'not completed'} · ${n} bubbles clicked${fb ? ` · would use: ${fb.rating}/5${fb.naturalness ? ' · natural: ' + fb.naturalness + '/5' : ''}` : ''}</span></summary>
+    return `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${esc(p.name)} <span class="sub">· segment ${p.segmentIndex} · ${s.completed ? 'completed' : 'not completed'} · ${n} bubbles clicked${fb ? ` · would use: ${fb.rating}/5${fb.trust ? ' · trust: ' + fb.trust + '/5' : ''}` : ''}</span></summary>
   <p class="sub" style="margin-top:10px">${esc(p.phone)}</p><p class="sub">${esc(p.segment)}</p>
   ${
     fb
       ? [
-          ['What it helps you do', fb.thoughts],
-          ['Unsure what to do next', fb.confusing],
-          ['Wanted to know but couldn’t', fb.missing],
-          ['Biggest reason', fb.reason],
-          ['Noticed the bubbles?', fb.noticedBubbles],
+          ['Would use it', fb.useCases + (fb.useCaseOther ? ' (' + fb.useCaseOther + ')' : '')],
+          ['Why trust / doubt', fb.trustWhy],
+          ['Question still wanted answered', fb.wantedAnswer],
+          ['Needed before using with own portfolio', fb.needsBeforeUse],
+          ['Why (likelihood)', fb.reason],
         ]
           .map(
             (q) =>
@@ -4678,14 +5044,15 @@ function adminExtra() {
       csv(F, [
         'participantId',
         'rating',
-        'thoughts',
-        'confusing',
-        'missing',
+        'useCases',
+        'useCaseOther',
+        'trust',
+        'trustWhy',
+        'wantedAnswer',
+        'needsBeforeUse',
         'reason',
-        'naturalness',
         'questionsAsked',
         'typedQuestions',
-        'noticedBubbles',
         'submittedAt',
       ]),
       'text/csv',
@@ -4710,9 +5077,8 @@ admin = function () {
 addEventListener('hashchange', () => {
   if (location.hash == '#admin') admin();
 });
-
-// ---- js/app.js
-/* Entry point. */
+</script>
+<script>/* Entry point. */
 $('#seg').innerHTML = CONFIG.research.segments
   .map((t, i) => `<label class="opt"><input type="radio" name="sg" value="${i}"><span>${t}</span></label>`)
   .join('');
@@ -4726,6 +5092,5 @@ $$('#s1 input').forEach((i) => i.addEventListener('input', chk));
 $$('#s1 input[type=radio]').forEach((i) => i.addEventListener('change', chk));
 if (location.hash == '#admin') admin();
 else show(1);
-
 </script>
 </body></html>
