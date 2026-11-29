@@ -4,6 +4,18 @@ A user-research prototype that tests a new way to understand an investment portf
 
 > **This is a user research prototype.** It uses **fictional investment data**. It is **not intended to provide financial advice**, never recommends buying or selling anything, and connects to no brokerage or bank.
 
+## Versions
+
+Each version was put in front of testers or built from their feedback. The git history keeps the real file from each step. Tags mark the tested versions.
+
+| Tag | What it was | What changed because of it |
+|---|---|---|
+| `v1` | Single `index.html`, fixed set of answers, data sent to a Google Sheet | First round of interviews and feedback |
+| `v2` | Feedback side panel beside the workspace, more answers and tracking | Email removed from onboarding; answers shortened; follow-up questions remembered |
+| `v3` | Modular folders, rule-based understanding (no AI), five-question feedback, future what-if answers | In progress; not yet tested with users |
+
+Between `v2` and `v3` the history has one commit per working step. Commits before the folder restructure are single-file builds of the app.
+
 ## Problem Statement
 
 People do not think about their money as tables. They think: *"Am I on track for the house?"*, *"What happened last month?"*, *"Could I find ₹2 lakh if I needed it?"* Portfolio apps answer none of these directly. The user has to read several screens and do the maths themselves.
