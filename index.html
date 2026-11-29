@@ -1,0 +1,312 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Investment Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#f6f6f7;--ink:#17181a;--mut:#6b6e76;--line:#e6e7ea;--acc:#2f5bea;--bub:#fff;--sh:0 6px 24px rgba(20,22,30,.07);--c1:#2f5bea;--c2:#8aa4f5;--c3:#e0a93b;--c4:#4cae8a;--c5:#c4c7ce;--good:#2e9b6e;--bad:#d1563f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--card:#1a1b1e;--ink:#f1f1f3;--mut:#9a9da6;--line:#2b2d32;--bub:#222428;--sh:0 6px 24px rgba(0,0,0,.4);--c5:#4a4d55}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.screen{display:none;min-height:100vh}.screen.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:640px;margin:0 auto;padding:72px 24px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:0 0 20px;font-weight:650}
+h2{font-size:17px;margin:0;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 14px;color:var(--mut)}.lead{font-size:18px}
+label.f{display:block;margin:16px 0 0;font-weight:500;font-size:13px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px;outline:none;transition:border .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+textarea{min-height:96px;resize:vertical}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-top:10px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.opt:hover{background:var(--card)}.opt input{width:auto;margin:4px 0 0}.opt:has(input:checked){border-color:var(--acc);background:var(--card)}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:13px 26px;cursor:pointer;transition:transform .2s,opacity .2s;margin-top:28px}
+.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin:0;padding:9px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 40px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top b{font-size:17px;letter-spacing:-.01em}.top span{color:var(--mut);margin-left:10px;font-size:13px}
+#dash{transition:padding .45s cubic-bezier(.2,.8,.2,1)}#dash.open{padding-right:480px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;max-width:1360px;margin:0 auto;padding:32px 40px 80px}
+.card{background:var(--card);border-radius:22px;padding:26px;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s,outline-color .4s;outline:2px solid transparent;outline-offset:2px;position:relative}
+.card:hover{transform:translateY(-2px)}.card.hl{outline-color:var(--acc)}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12}.c6{grid-column:span 6}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0 8px}
+.stat small{color:var(--mut);font-size:12px;display:block}.stat strong{font-size:22px;letter-spacing:-.02em;font-weight:600}.stat strong.g{color:var(--good)}
+.bubs{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.bub{background:var(--bub);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:9px 14px;font-size:13.5px;cursor:pointer;box-shadow:var(--sh);display:inline-flex;align-items:center;gap:6px;animation:fl 5s ease-in-out infinite;transition:transform .25s,box-shadow .25s,width .3s;max-width:100%}
+.bub:nth-child(2){animation-delay:-2.2s}.bub:hover{transform:translateY(-4px) scale(1.02);animation-play-state:paused}
+.bub.ed{animation:grow .35s ease;cursor:default;flex:1 1 100%;border-radius:18px;padding:6px 6px 6px 14px;border-color:var(--acc)}
+.bub.ed input{border:0;margin:0;padding:6px 0;box-shadow:none;background:transparent;font-size:14px}
+.bub.ed button{border:0;background:var(--acc);color:#fff;border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:15px;flex:none}
+@keyframes fl{50%{transform:translateY(-5px)}}
+.donutrow{display:flex;gap:24px;align-items:center;margin-top:14px}
+.leg{font-size:13px;display:grid;gap:7px;flex:1}.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}.leg span{float:right;color:var(--mut)}
+svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opacity:.35}svg .seg.hot{opacity:1;stroke-width:24}
+.goals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.goal{background:var(--bg);border-radius:16px;padding:16px;transition:transform .25s}.goal:hover{transform:translateY(-3px)}
+.goal strong{display:block;font-size:13px}.goal em{font-style:normal;font-size:19px;font-weight:600;letter-spacing:-.02em}.goal small{color:var(--mut);display:block;font-size:12px}
+.bar{height:6px;background:var(--line);border-radius:9px;margin:10px 0 6px;overflow:hidden}.bar div{height:100%;background:var(--acc);border-radius:9px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.tl{list-style:none;margin:18px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 16px 14px;font-size:14px}
+.tl li:before{content:"";position:absolute;left:-25px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--c1);border:2px solid var(--card)}.tl li.sk:before{background:var(--bad)}.tl small{color:var(--mut);display:block;font-size:12px}
+.line path.l{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.8s ease}.line.in path.l{stroke-dashoffset:0}
+.line path.a{fill:var(--acc);opacity:.07}.line text{fill:var(--mut);font-size:11px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:460px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(20,22,30,.08);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:20;padding:32px 30px;overflow:auto}
+#drawer.on{transform:none}#drawer .x{position:absolute;right:20px;top:20px;border:0;background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+#drawer small{color:var(--mut);font-size:12px}#drawer h3{font-size:24px;letter-spacing:-.02em;line-height:1.25;margin:6px 0 18px;font-weight:600}
+#drawer .ans{color:var(--ink);font-size:16px;line-height:1.65;animation:fade .45s}.note{font-size:12px;color:var(--mut);background:var(--card);padding:10px 12px;border-radius:10px;margin-top:14px}
+.chips{display:grid;gap:8px;margin-top:10px}.chip{text-align:left;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .2s}.chip:hover{border-color:var(--acc);transform:translateX(3px)}
+#modal{position:fixed;inset:0;background:rgba(15,16,20,.4);display:none;align-items:flex-start;justify-content:center;overflow:auto;z-index:30;padding:40px 20px}#modal.on{display:flex}
+#modal .box{background:var(--bg);border-radius:24px;max-width:640px;width:100%;padding:36px;animation:fade .4s}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.scale button{font:inherit;font-size:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 4px;cursor:pointer}.scale button b{display:block;font-size:17px}.scale button.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.ad{max-width:1100px;margin:0 auto;padding:48px 24px}.ad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.ad .card b{font-size:24px;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1100px){.c7,.c5,.c6{grid-column:span 12}.stats{grid-template-columns:repeat(3,1fr)}#dash.open{padding-right:0}}
+
+.bubs{gap:14px 18px;align-items:flex-start}
+.bub{border:0;cursor:text;box-shadow:0 10px 28px rgba(20,22,30,.1),0 1px 3px rgba(20,22,30,.06);border-radius:22px 22px 22px 5px;padding:10px 16px;position:relative}
+.bub:nth-child(2n){margin:10px 0 0 22px;border-radius:22px 22px 5px 22px}
+.bub:nth-child(3n){margin-left:8px}
+.bub.ed{border:1px solid var(--acc);margin:0}.bub.pop{animation:pop .3s ease}
+@keyframes grow{from{opacity:.6;transform:scale(.92)}}@keyframes pop{50%{transform:scale(.93)}}
+.card.hl{box-shadow:0 0 0 4px rgba(47,91,234,.16),0 14px 44px rgba(47,91,234,.22)}
+.goal.hot{box-shadow:0 0 0 2px var(--acc),0 8px 24px rgba(47,91,234,.2)}.tl li.hot{font-weight:600;color:var(--acc)}.tl li.hot:before{background:var(--acc)}.stat.hot strong{color:var(--acc)}
+#pw{transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.lay{margin-top:26px;animation:fade .5s both}.lay>small{font-weight:600;color:var(--mut);display:block;margin-bottom:8px}
+.why{border-top:1px solid var(--line)}.why div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.why span{color:var(--mut)}.why b{font-weight:600;text-align:right}
+.vis{background:var(--card);border-radius:16px;padding:16px}.vis .bar{background:var(--line)}.vis .bar div{animation:g2 1s ease}@keyframes g2{from{width:0}}
+.draw{stroke-dasharray:500;stroke-dashoffset:500;animation:dr 1.2s .3s forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.pulse{animation:pl 1.6s ease-in-out 2}@keyframes pl{50%{stroke-width:32}}
+.hb{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}.hb span{width:90px;color:var(--mut)}.hb i{height:8px;background:var(--acc);border-radius:9px;animation:g2 1s ease}.hb b{font-weight:600}
+.cg{background:var(--bg);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px;display:grid;gap:2px}.cg small{color:var(--mut)}.cg em{font-style:normal;color:var(--mut)}.cg u{text-decoration:none;color:var(--acc)}.cg strong{font-size:16px}
+.wf{font-size:14px}.ar{text-align:center;color:var(--acc);margin:2px 0}
+.nx{color:var(--ink);font-size:15px;line-height:1.6;margin:0 0 10px}
+
+.leg{min-height:170px}.hh b{display:block;font-size:16px}.hh span{float:none;color:var(--mut);font-size:12px}
+.hr{margin-top:9px;font-size:12.5px}.hr .tp{display:flex;justify-content:space-between;gap:8px}.hr .tp span{float:none;color:var(--ink)}.hr .tp b{font-weight:600;white-space:nowrap}.hr .bar{height:4px;margin:4px 0 0}
+.goal{background:none;padding:0;perspective:900px;border-radius:16px}.fi{position:relative;min-height:166px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.goal:hover .fi,.goal:focus .fi{transform:rotateY(180deg)}.f1,.f2{background:var(--bg);border-radius:16px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f1{min-height:166px}.f2{position:absolute;inset:0;transform:rotateY(180deg)}.f2 strong{margin-bottom:8px}
+.gr{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:5px 0;border-top:1px solid var(--line)}.gr b{font-weight:600;white-space:nowrap}
+.ch{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;transition:box-shadow .3s}.ch strong{display:block;font-size:14px}.ch p{margin:2px 0 4px;font-size:13px}.ch em{font-style:normal;font-size:12.5px;color:var(--acc);font-weight:500}.ch.hot{box-shadow:0 0 0 2px var(--acc)}
+</style></head><body>
+
+<section id="s1" class="screen"><div class="wrap">
+<h1>Help us evaluate a new way of understanding investment portfolios.</h1>
+<p class="lead">This prototype uses fictional portfolio data. Nothing here represents your own investments. We are only studying how people naturally interact with financial information.</p>
+<p>This takes around 8–10 minutes.</p>
+<label class="f">Full name<input id="nm" autocomplete="name"></label>
+<label class="f">Email<input id="em" type="email" autocomplete="email"></label>
+<label class="f">Phone number<input id="ph" type="tel" autocomplete="tel"></label>
+<label class="f" style="margin-top:28px;font-size:15px">Which statement best describes you today?</label>
+<div id="seg"></div>
+<button class="btn" id="go1" disabled>Explore Portfolio</button>
+</div></section>
+
+<section id="s2" class="screen"><div class="wrap" style="padding-top:160px">
+<h1>Imagine this is your investment workspace.</h1>
+<p class="lead">The portfolio you’re about to explore is fictional.</p>
+<p class="lead">Try using it exactly how you would if these were your own investments.</p>
+<p class="lead">There are no right or wrong questions.</p>
+<button class="btn" id="go2">Open Workspace</button>
+</div></section>
+
+<section id="s3" class="screen"><div id="dash">
+<div class="top"><div><b>My workspace</b><span>Fictional data</span></div><button class="btn ghost" id="fin">Finish Exploring</button></div>
+<div class="grid">
+<div class="card c12" data-sec="Portfolio Overview"><h2>Portfolio Overview</h2>
+<div class="stats">
+<div class="stat"><small>Current value</small><strong>₹18,64,200</strong></div>
+<div class="stat"><small>Invested amount</small><strong>₹14,92,000</strong></div>
+<div class="stat"><small>Overall gain</small><strong class="g">+₹3,72,200 · 24.9%</strong></div>
+<div class="stat"><small>XIRR</small><strong>14.2%</strong></div>
+<div class="stat"><small>Monthly investment</small><strong>₹45,000</strong></div></div>
+<div class="bubs" data-b="ov1,ov2"></div></div>
+
+<div class="card c5" data-sec="Where My Money Is"><h2>Where My Money Is</h2>
+<div class="donutrow"><svg id="donut" viewBox="0 0 160 160" width="170" height="170"></svg><div class="leg" id="leg"></div></div>
+<div class="bubs" data-b="al1,al2"></div></div>
+
+<div class="card c7" data-sec="My Goals"><h2>My Goals</h2><div class="goals" id="goals"></div>
+<div class="bubs" data-b="go1,go2"></div></div>
+
+<div class="card c5" data-sec="What’s Changed"><h2>What’s Changed</h2>
+<div class="chs">
+<div class="ch" id="c1"><strong>October SIP skipped</strong><p>₹45,000 was not invested that month.</p><em>Effect: Home goal finish pushed back about 4 months</em></div>
+<div class="ch" id="c2"><strong>Bought Nifty 50 ETF</strong><p>₹22,500 on 12 Nov, about half the missed SIP.</p><em>Effect: Equity grew by ₹22,500, yet its share still fell from 49% to 46%</em></div>
+<div class="ch" id="c3"><strong>Gold up, Debt down</strong><p>Gold ETF rose 9% while Equity stayed flat.</p><em>Effect: Gold 14% → 18%, Debt 21% → 18%</em></div>
+<div class="ch" id="c4"><strong>Portfolio up ₹1.1L</strong><p>₹17.5L → ₹18.6L in 3 months (+6.5%).</p><em>Effect: Mostly from Gold; Equity added little</em></div></div>
+<div class="bubs" data-b="ac1,ac2"></div></div>
+
+<div class="card c7" data-sec="Portfolio Journey"><h2>Portfolio Journey</h2><div class="sub">Portfolio value, last 12 months (₹ lakh)</div>
+<svg id="line" class="line" viewBox="0 0 600 200" width="100%"></svg>
+<div class="bubs" data-b="pf1,pf2"></div></div>
+</div></div>
+<aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Close">✕</button><div id="dc"></div></aside>
+<div id="modal"><div class="box" id="fb"></div></div>
+</section>
+
+<section id="s4" class="screen"><div class="wrap" style="padding-top:160px"><h1>Thank you.</h1><p class="lead">Your responses are recorded. You can close this tab.</p></div></section>
+<section id="s5" class="screen"><div class="ad" id="adm"></div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ---- Firebase: paste your web-app config here. Without apiKey, data is kept in localStorage only.
+const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
+let db=null;try{if(FB.apiKey&&window.firebase){firebase.initializeApp(FB);db=firebase.firestore()}}catch(e){}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const LS=k=>{try{return JSON.parse(localStorage.getItem('rq_'+k)||'[]')}catch(e){return[]}};
+function save(col,d,key){let a=LS(col);if(key){a=a.filter(x=>x[key]!==d[key])}a.push(d);try{localStorage.setItem('rq_'+col,JSON.stringify(a))}catch(e){}
+ if(db)db.collection(col).doc(String(d[key||'eventId']||d.participantId||uid())).set(d,{merge:true}).catch(()=>{})}
+let P=null,S=null,dashT=0,firstBub=false,firstInt=false,drawerT=0,idle,ended=false;
+function track(eventType,section='',x={}){if(!S)return;save('events',{eventId:uid(),sessionId:S.sessionId,participantId:P.participantId,timestamp:Date.now(),eventType,section,originalBubble:x.o||null,editedQuestion:x.e||null,timeFromDashboardOpen:dashT?Date.now()-dashT:null,metadata:x.m||{}});resetIdle()}
+function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{track('Session Timeout');endSession(false)},15*60e3)}
+function endSession(done){if(!S||ended)return;ended=true;S.endedAt=Date.now();S.duration=S.endedAt-S.startedAt;S.completed=done;save('sessions',S,'sessionId')}
+function show(n){$$('.screen').forEach(s=>s.classList.remove('on'));$('#s'+n).classList.add('on');window.scrollTo(0,0);S&&(S.lastScreen='s'+n,save('sessions',S,'sessionId'));track('Screen Viewed','s'+n)}
+
+// ---- Content
+const GO=['Home · 27% funded'];
+const ANS={
+ov1:{q:"How much money have I actually made?",a:"You’ve made ₹3,72,200 on ₹14,92,000 invested, a 24.9% gain. About 60% of it came from Equity.",why:[['Current value','₹18,64,200'],['Invested','₹14,92,000'],['Overall gain','₹3,72,200'],['XIRR','14.2% a year']],vis:['perf',{a:0,b:11,bars:[['Equity',2.2],['Gold',.8],['International',.5],['Debt',.2]]}],nx:"Most of the ₹18.6L is money you put in. Contribution pace shapes the next stage as much as market returns do.",r:['pf1','pf2','ac1'],hi:['#s3 .stat:nth-child(3)'],per:[0,11]},
+ov2:{q:"If I suddenly needed ₹2 lakh, where could it come from?",a:"Cash covers ₹1.1 lakh immediately. The remaining ₹0.9 lakh could come from Debt funds within 1–2 working days, leaving Equity untouched.",why:[['Cash','₹1.1L · instant'],['Debt funds','₹3.4L · 1–2 days'],['Needed from Debt','₹0.9L'],['Equity touched','₹0']],vis:['water',{s:[['Cash',1.1],['Debt',.9],['Equity',0]]}],nx:"Sourcing from Cash and Debt keeps Equity invested. Cash would drop from 6% to 0% of the portfolio until it is rebuilt.",r:['al1','go1','ac1'],hi:['#sg4','#sg1']},
+al1:{q:"Am I too dependent on one type of investment?",a:"Equity is the largest share at 46%, but it is spread over five funds and no asset class is above half. The largest single fund, Nifty 50 Index, is 14% of the portfolio.",why:[['Equity','46%'],['Debt','18%'],['Gold','18%'],['International','12%'],['Cash','6%'],['Largest single holding','14%']],vis:['hold',{i:0}],nx:"If Equity fell 20%, the portfolio would fall about 9%. A different mix changes that number; keeping it unchanged keeps today’s exposure.",r:['al2','pf1','ov2'],hi:['#sg0']},
+al2:{q:"Why is Gold taking this much of my portfolio?",a:"Gold increased because Gold ETFs appreciated during the previous quarter while Equity remained relatively flat. You also invested ₹20,000 into Gold in July.",why:[['Gold today','18%'],['Gold a year ago','11%'],['Gold ETF, last quarter','+9%'],['July investment','₹20,000'],['Equity, last quarter','About flat']],vis:['hold',{i:2}],nx:"The rise came mostly from price, not new money, so the share can fall as easily as it rose if Gold prices ease.",r:['pf2','ac2','al1'],hi:['#sg2']},
+go1:{q:"Which goal needs attention first?",a:"Home needs attention first. It’s 27% funded, and your current saving covers about 62% of what the July 2029 date requires.",why:[['Current','₹6.8L'],['Target','₹25L'],['Progress','27%'],['Target date','July 2029'],['Required monthly saving','₹18,200'],['Current monthly saving','₹11,300'],['Difference','₹6,900/month']],vis:['goal',{pace:.62}],nx:"Home is currently behind schedule. To reach your existing target date, your monthly contribution would need to increase by roughly ₹6,900. If you prefer to keep contributions unchanged, moving the target date by about 18 months would achieve a similar outcome.",r:['hw','ac1','hm','dl'],hi:['#g2']},
+go2:{q:"If I invest ₹20,000 today, where would it help the most?",a:"Home benefits most in terms of schedule. Emergency gains more percentage points, but it is already on track, while ₹20,000 brings Home about two months closer to its date.",why:[['Home','+0.8 pts · about 2 months sooner'],['Emergency','+3.3 pts · on track'],['Travel','+10 pts · on track']],vis:['goal',{pace:.64}],nx:"A one-time amount moves Home’s date by months. A change of ₹6,900 a month would close the gap entirely.",r:['go1','hm','dl'],hi:['#g2','#g1']},
+hw:{q:"How far behind am I?",a:"Home is behind by ₹6,900 every month. At your current pace it reaches about 62% of its target by July 2029.",why:[['Pace needed','₹18,200/month'],['Your pace','₹11,300/month'],['Reached by Jul 2029','About ₹15.5L of ₹25L'],['Projected finish','About Jan 2031']],vis:['goal',{pace:.62}],nx:"While contributions stay the same, the gap grows by the same ₹6,900 each month.",r:['hm','dl','go1'],hi:['#g2']},
+hm:{q:"How much more would I need monthly?",a:"About ₹6,900 more each month, taking Home from ₹11,300 to ₹18,200, keeps July 2029 on track.",why:[['Now','₹11,300'],['Needed','₹18,200'],['Increase','+₹6,900 (61%)']],vis:['goal',{pace:1}],nx:"That is ₹82,800 more per year. A smaller increase paired with a later date is another way to reach the same goal.",r:['dl','hw','go2'],hi:['#g2']},
+dl:{q:"What happens if I delay the goal?",a:"Keeping ₹11,300 a month, Home would finish around January 2031, about 18 months after the current target.",why:[['Current target','July 2029'],['At ₹11,300/month','About Jan 2031'],['Delay','About 18 months']],vis:['goal',{pace:.62}],nx:"A bigger contribution and a later date reach the same goal. They trade money now against time.",r:['hm','hw','go1'],hi:['#g2']},
+ac1:{q:"What changed recently that I should know about?",a:"Three things: you skipped October’s ₹45,000 SIP, bought ₹22,500 of a Nifty 50 ETF in November, and Gold grew from 14% to 18% of your portfolio.",why:[['Skipped SIP','Oct · ₹45,000'],['Bought ETF','Nifty 50 · ₹22,500'],['Gold share','14% → 18%'],['Debt share','21% → 18%'],['Portfolio value','+₹1.1L in 3 months']],vis:['chg',{rows:[['Gold','14%','18%'],['Debt','21%','18%'],['October SIP','Paid','Skipped'],['Value','₹17.5L','₹18.6L']]}],nx:"The skipped SIP is the one change within your control. ₹45,000 is about 2% of your portfolio value.",r:['ac2','pf1','hw'],hi:['#c1','#c2','#c3']},
+ac2:{q:"Did anything important happen that affects my investments?",a:"Yes, two things: Gold’s jump changed your allocation, and the skipped SIP slowed progress on your Home goal.",why:[['Gold, last quarter','+9%'],['Equity, last quarter','About flat'],['October SIP','Skipped'],['Home pace','62% of required']],vis:['chg',{rows:[['Gold','14%','18%'],['Equity','49%','46%'],['Home pace','Steady','Behind']]}],nx:"Neither needs action on its own. Home’s timeline is now the part most sensitive to contribution changes.",r:['al2','go1','pf1'],hi:['#c1','#c3']},
+pf1:{q:"What made my portfolio grow?",a:"Growth came from two sources: the ₹14.9L you invested and ₹3.7L of market gains, led by Equity and Gold.",why:[['Equity','+₹2.2L'],['Gold','+₹0.8L'],['International','+₹0.5L'],['Debt','+₹0.2L'],['Total gain','+₹3.7L']],vis:['perf',{a:0,b:11,bars:[['Equity',2.2],['Gold',.8],['International',.5],['Debt',.2]]}],nx:"Contributions still outweigh market gains in the total. Skipping a SIP reduces the contribution side directly.",r:['pf2','ov1','ac1'],per:[0,11]},
+pf2:{q:"Which investments made the biggest difference?",a:"The Nifty 50 index fund added the most in rupees (₹1.4L). The Gold ETF added the most in percentage terms (+21%).",why:[['Nifty 50 index fund','+₹1.4L'],['Gold ETF','+₹0.8L · +21%'],['US tech fund','+₹0.6L'],['Corporate bond fund','+₹0.2L']],vis:['perf',{a:6,b:11,bars:[['Nifty 50',1.4],['Gold ETF',.8],['US tech',.6],['Bond fund',.2]]}],nx:"Most of the difference between funds was set in the last 6 months, when Equity slowed and Gold rose.",r:['pf1','al2','ac2'],per:[6,11]}};
+const SEC={ov1:'Portfolio Overview',ov2:'Portfolio Overview',al1:'Where My Money Is',al2:'Where My Money Is',go1:'My Goals',go2:'My Goals',hw:'My Goals',hm:'My Goals',dl:'My Goals',ac1:'What’s Changed',ac2:'What’s Changed',pf1:'Portfolio Journey',pf2:'Portfolio Journey'};
+const SEG=["My current way of tracking investments already gives me almost everything I need.","I sometimes struggle to interpret my portfolio before making an investment decision.","I frequently have questions that my current apps or tracker don’t answer clearly.","I’m still figuring out what information actually matters when reviewing my investments."];
+$('#seg').innerHTML=SEG.map((t,i)=>`<label class="opt"><input type="radio" name="sg" value="${i}"><span>${t}</span></label>`).join('');
+const chk=()=>$('#go1').disabled=!($('#nm').value.trim()&&/\S+@\S+\.\S+/.test($('#em').value)&&$('#ph').value.trim().length>=6&&$('input[name=sg]:checked'));
+$$('#s1 input').forEach(i=>i.addEventListener('input',chk));$$('#s1 input[type=radio]').forEach(i=>i.addEventListener('change',chk));
+
+// ---- Charts
+const AL=[['Equity',46,'--c1'],['Debt',18,'--c2'],['Gold',18,'--c3'],['International',12,'--c4'],['Cash',6,'--c5']];
+let off=0;$('#donut').innerHTML=AL.map((a,i)=>{const len=a[1]*3.77,s=`<circle class="seg" id="sg${i}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="20" stroke-dasharray="${len-2} 400" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${a[0]} ${a[1]}%</title></circle>`;off+=len;return s}).join('')+'<text x="80" y="78" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">₹18.6L</text><text x="80" y="95" text-anchor="middle" font-size="9" fill="var(--mut)">total value</text>';
+const HD=[[['Nifty 50 Index Fund',2.61,14],['Flexi Cap Fund',2.05,11],['Nifty Next 50 Index',1.68,9],['Midcap 150 Index',1.31,7],['Small Cap Fund',.93,5]],[['Corporate Bond Fund',1.49,8],['Short Duration Fund',1.12,6],['Liquid Fund',.75,4]],[['Gold ETF',2.61,14],['Gold Savings Fund',.75,4]],[['US Tech Fund',1.49,8],['Global Index Fund',.75,4]],[['Savings Account',.75,4],['Liquid Reserve',.37,2]]];
+const leg=$('#leg'),legHTML=AL.map((a,i)=>`<div data-i="${i}"><i style="background:var(${a[2]})"></i>${a[0]}<span>${a[1]}%</span></div>`).join('');leg.innerHTML=legHTML;
+const holdHTML=i=>`<div class="hh"><b>${AL[i][0]}</b><span>₹${(HD[i].reduce((s,h)=>s+h[1],0)).toFixed(2)}L · ${AL[i][1]}% of portfolio</span></div>`+HD[i].map(h=>`<div class="hr"><div class="tp"><span>${h[0]}</span><b>₹${h[1]}L · ${h[2]}%</b></div><div class="bar"><div style="width:${h[2]/AL[i][1]*100}%;background:var(${AL[i][2]})"></div></div></div>`).join('');
+let curH=-1;
+function showH(i){if(i==curH)return;curH=i;leg.innerHTML=holdHTML(i);$('#donut').classList.add('dim');$$('#donut .seg').forEach((s,j)=>s.classList.toggle('hot',j==i));track('Allocation Hover','Where My Money Is',{m:{item:AL[i][0]}})}
+function hideH(){if(curH<0)return;curH=-1;leg.innerHTML=legHTML;$('#donut').classList.remove('dim');$$('#donut .seg').forEach(s=>s.classList.remove('hot'))}
+leg.onmouseover=e=>{const r=e.target.closest('[data-i]');if(r)showH(+r.dataset.i)};
+$$('#donut .seg').forEach((s,i)=>s.onmouseenter=()=>showH(i));
+$('.donutrow').onmouseleave=hideH;
+const GL=[['Travel','1.2L','2L',60,'Mar 2027',[['Liquid Fund',.7,58],['Short Duration',.5,42]]],['Emergency','4.2L','6L',70,'Dec 2027',[['Liquid Fund',1.6,38],['Short Duration',1.5,36],['Savings Account',1.1,26]]],['Home','6.8L','25L',27,'Jul 2029',[['Nifty 50 Index',2.6,38],['Corporate Bond',2.4,35],['Flexi Cap',1.8,27]]],['Retirement','5.9L','1Cr',6,'2056',[['Nifty 50 Index',1.6,27],['US Tech',1.4,24],['Midcap 150',1.3,22],['Gold ETF',.9,15],['Next 50 Index',.7,12]]]];
+$('#goals').innerHTML=GL.map((g,i)=>`<div class="goal" id="g${i}" tabindex="0"><div class="fi"><div class="f1"><strong>${g[0]}</strong><em>₹${g[1]}</em><small>Target ₹${g[2]}</small><div class="bar"><div data-w="${g[3]}"></div></div><small>${g[3]}% · by ${g[4]}</small></div><div class="f2"><strong>${g[0]} is held in</strong>${g[5].map(h=>`<div class="gr"><span>${h[0]}</span><b>₹${h[1]}L · ${h[2]}%</b></div>`).join('')}</div></div></div>`).join('');
+$$('.goal').forEach(g=>g.addEventListener('mouseenter',()=>track('Goal Flipped','My Goals',{m:{goal:g.querySelector('strong').textContent}})));
+const V=[14.1,14.6,15.0,15.6,16.2,16.9,17.5,18.1,18.5,18.6,18.5,18.64],M=['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const pts=V.map((v,i)=>[30+i*50,170-(v-13.5)*30]);
+$('#line').innerHTML=`<rect id="pw" x="0" y="0" width="0" height="182" rx="8" fill="var(--acc)" opacity="0"/><path class="a" d="M${pts.map(p=>p.join(',')).join('L')}L580,180L30,180Z"/><path class="l" d="M${pts.map(p=>p.join(',')).join('L')}"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${M[i]}: ₹${V[i]}L</title></circle><text x="${p[0]}" y="196" text-anchor="middle">${M[i]}</text>`).join('');
+
+// ---- Bubbles
+$$('.bubs').forEach(w=>w.dataset.b.split(',').forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.tabIndex=0;b.innerHTML='💭 <span>'+ANS[k].q+'</span>';b.onclick=()=>editBub(b);b.onkeydown=e=>{if(e.key=='Enter'&&!b.classList.contains('ed'))editBub(b)};w.appendChild(b)}));
+function editBub(b){if(b.classList.contains('ed'))return;const k=b.dataset.k,sec=SEC[k];
+ if(!firstBub){firstBub=true;track('First Bubble Click',sec,{o:k,m:{ms:Date.now()-dashT}})}
+ track('Bubble Clicked',sec,{o:k});track('Section Interacted',sec);
+ b.classList.add('ed');b.innerHTML=`<input value="${ANS[k].q.replace(/"/g,'&quot;')}" aria-label="Your question"><button aria-label="Ask">➤</button>`;
+ const i=b.querySelector('input');i.focus();i.select();let edited=false;
+ i.oninput=()=>{if(!edited){edited=true;track('Bubble Edited',sec,{o:k,e:i.value})}};
+ const send=()=>{const q=i.value.trim();if(!q)return;const ch=q!==ANS[k].q;track('Question Submitted',sec,{o:k,e:q,m:{edited:ch,length:q.length}});
+  b.classList.remove('ed');b.innerHTML='💭 <span>'+ANS[k].q+'</span>';b.classList.add('pop');setTimeout(()=>openAns(k,ch?q:null,sec),280)};
+ i.onkeydown=e=>{if(e.key=='Enter')send();if(e.key=='Escape'){b.classList.remove('ed');b.innerHTML='💭 <span>'+ANS[k].q+'</span>'}};
+ b.querySelector('button').onclick=send}
+function readDone(){if(drawerT){track('Answer Read','',{m:{ms:Date.now()-drawerT}});drawerT=0}}
+function segs(h){let o=0;return AL.map((a,i)=>{const l=a[1]*3.77,s=`<circle class="${i==h?'pulse':''}" cx="80" cy="80" r="60" fill="none" stroke="var(${a[2]})" stroke-width="${i==h?26:16}" opacity="${i==h?1:.18}" stroke-dasharray="${l-2} 400" stroke-dashoffset="${-o}" transform="rotate(-90 80 80)"/>`;o+=l;return s}).join('')}
+const VIS={
+alloc:p=>`<div style="display:flex;align-items:center;gap:18px"><svg viewBox="0 0 160 160" width="130">${segs(p.i)}</svg><div><b style="font-size:26px">${AL[p.i][1]}%</b><div class="sub">${AL[p.i][0]} · other slices faded</div></div></div>`,
+goal:p=>{const x2=Math.min(360,10+190/p.pace);return `<div class="bar"><div style="width:27%"></div></div><div class="sub">Home · 27% funded</div><svg viewBox="0 0 380 130" width="100%"><line x1="10" x2="370" y1="20" y2="20" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="372" y="12" text-anchor="end" font-size="10" fill="var(--mut)">Target ₹25L</text><line x1="200" x2="200" y1="20" y2="112" stroke="var(--line)"/><text x="200" y="125" text-anchor="middle" font-size="10" fill="var(--mut)">Jul 2029</text><path d="M10 110L200 20" stroke="var(--mut)" stroke-width="2" fill="none" stroke-dasharray="2 4"/><path class="draw" d="M10 110L${x2} 20" stroke="var(--acc)" stroke-width="3" fill="none"/><circle cx="${x2}" cy="20" r="4.5" fill="var(--acc)"/>${p.pace<1?`<text x="${x2}" y="38" text-anchor="middle" font-size="10" fill="var(--acc)">About Jan 2031</text>`:''}</svg><div class="sub">Dotted: pace needed · Solid: pace at ${p.pace<1?'current saving':'₹18,200/month'}</div>`},
+perf:p=>{const P=V.map((v,i)=>[10+i*33,108-(v-14)*20]),d=P.map(q=>q.join(',')).join('L'),sg=P.slice(p.a,p.b+1).map(q=>q.join(',')).join('L'),m=Math.max(...p.bars.map(b=>b[1]));
+ return `<svg viewBox="0 0 380 130" width="100%"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--acc)"/></marker></defs><path d="M${d}" fill="none" stroke="var(--line)" stroke-width="2"/><path class="draw" d="M${sg}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/><path d="M${P[p.a][0]} ${P[p.a][1]-16}L${P[p.b][0]} ${P[p.b][1]-16}" stroke="var(--acc)" stroke-width="1.5" marker-end="url(#ar)" opacity=".7"/><text x="${P[p.a][0]}" y="126" font-size="10" fill="var(--mut)">${M[p.a]}</text><text x="${P[p.b][0]}" y="126" text-anchor="end" font-size="10" fill="var(--mut)">${M[p.b]}</text></svg>`+p.bars.map(b=>`<div class="hb"><span>${b[0]}</span><i style="width:${b[1]/m*55}%"></i><b>+₹${b[1]}L</b></div>`).join('')},
+hold:p=>VIS.alloc({i:p.i})+'<div style="margin-top:12px">'+HD[p.i].map(h=>`<div class="hb"><span style="width:120px">${h[0]}</span><i style="width:${h[2]/AL[p.i][1]*35}%"></i><b>₹${h[1]}L · ${h[2]}%</b></div>`).join('')+'</div>',
+chg:p=>'<div style="display:flex;flex-wrap:wrap;gap:10px">'+p.rows.map(r=>`<div class="cg"><small>${r[0]}</small><em>${r[1]}</em><u>↓</u><strong>${r[2]}</strong></div>`).join('')+'</div>',
+water:p=>p.s.map((s,i)=>`<div class="wf"><div style="display:flex;justify-content:space-between"><span>${s[0]}</span><b>₹${s[1]}L</b></div><div class="bar"><div style="width:${s[1]/1.1*100}%"></div></div></div>${i<p.s.length-1?'<div class="ar">↓</div>':''}`).join('')+'<div class="sub">Total sourced: ₹2.0L</div>'};
+function clearHi(){$$('.hot').forEach(e=>e.classList.remove('hot'));$('#donut').classList.remove('dim');$('#pw').setAttribute('opacity',0)}
+function openAns(k,custom,sec,rel){readDone();const a=ANS[k],d=$('#drawer');
+ const L=[`<div class="ans">${a.a}</div>${custom?'<div class="note">This prototype has a limited set of answers, so this is the closest one available.</div>':''}`,
+ `<small>Why this answer</small><div class="why">${a.why.map(w=>`<div><span>${w[0]}</span><b>${w[1]}</b></div>`).join('')}</div>`,
+ `<small>See it</small><div class="vis">${VIS[a.vis[0]](a.vis[1])}</div>`,
+ `<small>What next</small><p class="nx">${a.nx}</p><div class="note">Planning context only, not financial advice.</div>`,
+ `<small>Keep thinking</small><div class="chips">${a.r.map(r=>`<button class="chip" data-r="${r}">${ANS[r].q}</button>`).join('')}</div>`];
+ $('#dc').innerHTML=`<small>${custom?'Your question':'Question'}</small><h3>${custom||a.q}</h3>`+L.map((h,i)=>`<div class="lay" style="animation-delay:${i*.12}s">${h}</div>`).join('');
+ $$('.chip').forEach(c=>c.onclick=()=>{track('Related Question Clicked',SEC[c.dataset.r]||'Related',{o:c.dataset.r,m:{label:ANS[c.dataset.r].q}});openAns(c.dataset.r,null,SEC[c.dataset.r]||sec,1)});
+ if(!d.classList.contains('on')){d.classList.add('on');$('#dash').classList.add('open');track('Drawer Opened',sec,{o:k})}
+ drawerT=Date.now();const cs=SEC[k]||sec;$$('.card').forEach(c=>c.classList.toggle('hl',c.dataset.sec==cs));
+ clearHi();(a.hi||[]).forEach(s=>{$$(s).forEach(e=>e.classList.add('hot'));if(s[1]=='s')$('#donut').classList.add('dim')});
+ if(a.per){const w=$('#pw');w.setAttribute('x',20+a.per[0]*50);w.setAttribute('width',(a.per[1]-a.per[0])*50+20);w.setAttribute('opacity',.12)}
+ const tg=$$('.card').find(c=>c.dataset.sec==cs);if(tg){const r=tg.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)tg.scrollIntoView({behavior:'smooth',block:'center'})}
+ if(!firstInt){firstInt=true;track('Time To First Interaction','',{m:{ms:Date.now()-dashT}})}}
+function closeDrawer(){if(!$('#drawer').classList.contains('on'))return;readDone();$('#drawer').classList.remove('on');$('#dash').classList.remove('open');$$('.card').forEach(c=>c.classList.remove('hl'));clearHi();track('Drawer Closed')}
+$('#dx').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.target.closest('.bub'))closeDrawer()});
+
+// ---- Flow
+$('#go1').onclick=()=>{const pid=uid();P={participantId:pid,name:$('#nm').value.trim(),email:$('#em').value.trim(),phone:$('#ph').value.trim(),segment:SEG[+$('input[name=sg]:checked').value],segmentIndex:+$('input[name=sg]:checked').value+1,createdAt:Date.now()};
+ S={sessionId:uid(),participantId:pid,startedAt:Date.now(),endedAt:null,duration:null,completed:false};save('participants',P,'participantId');save('sessions',S,'sessionId');
+ track('Consent Accepted');track('Participant Registered',' ',{m:{segment:P.segmentIndex}});show(2);track('Landing Viewed')};
+$('#go2').onclick=()=>{track('Portfolio Opened');show(3);dashT=Date.now();track('Dashboard Loaded');
+ setTimeout(()=>{$$('.bar div').forEach(b=>b.style.width=b.dataset.w+'%');$('#line').classList.add('in')},200);
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target._s){e.target._s=1;track('Section Scrolled Into View',e.target.dataset.sec)}}),{threshold:.5});$$('.card').forEach(c=>io.observe(c))};
+document.addEventListener('visibilitychange',()=>track(document.hidden?'Page Hidden':'Page Returned'));
+addEventListener('pagehide',()=>{if(S&&!ended){track('Browser Closed');endSession(false)}});
+
+// ---- Feedback
+let rate=0,nat=0;
+$('#fin').onclick=()=>{closeDrawer();track('Finish Clicked');track('Feedback Started');
+ const T=(id,q,h='')=>`<label class="f">${q}${h?`<span class="sub" style="display:block;font-weight:400">${h}</span>`:''}<textarea id="${id}"></textarea></label>`;
+ const SC=(id,q,L)=>`<label class="f">${q}</label><div class="scale" id="${id}">${L.map((t,i)=>`<button type="button" data-v="${i+1}"><b>${i+1}</b>${t}</button>`).join('')}</div>`;
+ $('#fb').innerHTML=`<h2 style="font-size:24px;letter-spacing:-.02em">Before you go</h2><p>A few quick questions.</p>
+ ${T('f1','In your own words, what do you think this product is trying to help you do?','Don’t mention product names or AI.')}
+ ${T('f2','Was there any moment where you weren’t sure what to do next?')}
+ ${T('f3','Was there something you wanted to know about the portfolio but couldn’t ask or couldn’t find?')}
+ ${SC('sc4','Imagine this worked with your own portfolio. How likely would you be to use it before making an investment decision?',['Definitely wouldn’t','Probably wouldn’t','Not sure','Probably would','Definitely would'])}
+ ${T('f5','What is the biggest reason for your answer?')}
+ ${SC('sc6','Did interacting through questions feel more natural than looking through charts and numbers alone? (optional)',['Much less natural','Slightly less natural','About the same','Slightly more natural','Much more natural'])}
+ <button class="btn" id="sub" disabled>Submit feedback</button>`;
+ $('#modal').classList.add('on');
+ const bind=(id,cb)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{cb(+b.dataset.v);$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x==b))});
+ bind('sc4',v=>{rate=v;$('#sub').disabled=false});bind('sc6',v=>{nat=v});
+ $('#sub').onclick=()=>{save('feedback',{participantId:P.participantId,rating:rate,thoughts:$('#f1').value,confusing:$('#f2').value,missing:$('#f3').value,reason:$('#f5').value,naturalness:nat||null,submittedAt:Date.now()},'participantId');
+  track('Feedback Submitted',' ',{m:{rating:rate,naturalness:nat||null}});endSession(true);$('#modal').classList.remove('on');show(4)}};
+
+// ---- Researcher metrics: open this page with #admin
+function admin(){show(5);const E=LS('events'),Ss=LS('sessions'),Pt=LS('participants'),F=LS('feedback');
+ const by=t=>E.filter(e=>e.eventType==t),cnt=a=>a.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{}),top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const f=ms=>ms?(ms/1000).toFixed(1)+'s':'–',sub=by('Question Submitted'),bc=by('Bubble Clicked');
+ const firsts=by('First Bubble Click').map(e=>e.metadata.ms),subS=new Set(sub.map(e=>e.sessionId)),edS=new Set(sub.filter(e=>e.metadata.edited).map(e=>e.sessionId));
+ const t=(x)=>x?x[0]+' ('+x[1]+')':'–',drops=cnt(Ss.filter(s=>!s.completed).map(s=>s.lastScreen||'s1'));
+ const M=[['Participants',Pt.length],['Completion rate',Ss.length?Math.round(100*Ss.filter(s=>s.completed).length/Ss.length)+'%':'–'],['Avg session duration',f(avg(Ss.filter(s=>s.duration).map(s=>s.duration)))],['Drop-off screen',t(top(drops))],
+ ['Dashboard load → first bubble click',f(avg(firsts))],['Bubbles clicked',bc.length],['Bubbles edited',by('Bubble Edited').length],['% who edit before submitting',subS.size?Math.round(100*edS.size/subS.size)+'%':'–'],
+ ['Avg question length',Math.round(avg(sub.map(e=>(e.editedQuestion||'').length)))+' chars'],['Most edited bubble',t(top(cnt(by('Bubble Edited').map(e=>e.originalBubble))))],['Most clicked section',t(top(cnt(bc.map(e=>e.section))))],
+ ['Most clicked related question',t(top(cnt(by('Related Question Clicked').map(e=>e.metadata.label))))],['Avg time reading answers',f(avg(by('Answer Read').map(e=>e.metadata.ms)))],['Avg likelihood to use (1–5)',avg(F.map(x=>x.rating)).toFixed(1)],['Avg “more natural” (1–5)',(F.filter(x=>x.naturalness).length?avg(F.filter(x=>x.naturalness).map(x=>x.naturalness)).toFixed(1):'–')]];
+ $('#adm').innerHTML='<h1>Research metrics</h1><p>Computed from locally stored events in this browser. With Firebase configured, the same data is written to Firestore.</p><div class="g">'+M.map(m=>`<div class="card"><small class="sub">${m[0]}</small><b>${m[1]}</b></div>`).join('')+'</div>'}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const csv=(rows,cols)=>[cols.join(',')].concat(rows.map(r=>cols.map(c=>{let v=r[c];if(v&&typeof v=='object')v=JSON.stringify(v);v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))).join('\n');
+async function dl(name,text){try{const d=await window.claude.use('downloads');if(!d){alert('Downloads are not available in this view. Use Copy all instead.');return}await d.save({filename:name,data:text})}catch(e){if(!e||e.code!='declined')alert('Download did not complete. Use Copy all instead.')}}
+function adminExtra(){const Pt=LS('participants'),Ss=LS('sessions'),F=LS('feedback'),E=LS('events');
+ const all=()=>JSON.stringify({participants:Pt,sessions:Ss,events:E,feedback:F},null,2);
+ const rows=Pt.map(p=>{const s=Ss.find(x=>x.participantId==p.participantId)||{},fb=F.find(x=>x.participantId==p.participantId),n=E.filter(e=>e.participantId==p.participantId&&e.eventType=='Bubble Clicked').length;
+  return `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${esc(p.name)} <span class="sub">· segment ${p.segmentIndex} · ${s.completed?'completed':'not completed'} · ${n} bubbles clicked${fb?` · would use: ${fb.rating}/5${fb.naturalness?' · natural: '+fb.naturalness+'/5':''}`:''}</span></summary>
+  <p class="sub" style="margin-top:10px">${esc(p.email)} · ${esc(p.phone)}</p><p class="sub">${esc(p.segment)}</p>
+  ${fb?[['What it helps you do',fb.thoughts],['Unsure what to do next',fb.confusing],['Wanted to know but couldn’t',fb.missing],['Biggest reason',fb.reason]].map(q=>`<div class="why"><div style="display:block"><span>${q[0]}</span><b style="display:block;text-align:left;font-weight:500;margin-top:4px">${esc(q[1])||'–'}</b></div></div>`).join(''):'<p class="sub">No feedback submitted.</p>'}</details>`}).join('');
+ $('#adm').insertAdjacentHTML('beforeend',`<h2 style="margin-top:44px;font-size:22px">Export</h2><p>Everything stored in this browser.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="x1">Download all (JSON)</button><button class="btn ghost" id="x2">Download events (CSV)</button><button class="btn ghost" id="x3">Download feedback (CSV)</button><button class="btn ghost" id="x4">Copy all (JSON)</button></div>
+ <h2 style="margin-top:44px;font-size:22px">Participants and answers</h2>${rows||'<p>No participants recorded in this browser yet.</p>'}`);
+ $('#x1').onclick=()=>dl('research-data.json',all(),'application/json');
+ $('#x2').onclick=()=>dl('events.csv',csv(E,['eventId','sessionId','participantId','timestamp','eventType','section','originalBubble','editedQuestion','timeFromDashboardOpen','metadata']),'text/csv');
+ $('#x3').onclick=()=>dl('feedback.csv',csv(F,['participantId','rating','thoughts','confusing','missing','reason','naturalness','submittedAt']),'text/csv');
+ $('#x4').onclick=()=>{const b=$('#x4');try{navigator.clipboard.writeText(all()).then(()=>b.textContent='Copied',()=>b.textContent='Copy blocked, use download')}catch(e){b.textContent='Copy blocked, use download'}}}
+const admin0=admin;admin=function(){admin0();adminExtra()};
+addEventListener('hashchange',()=>{if(location.hash=='#admin')admin()});
+if(location.hash=='#admin')admin();else show(1);
+</script></body></html>
+
+</body></html>
