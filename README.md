@@ -1,4 +1,4 @@
-# North: investment intelligence
+# North: Investment Intelligence
 
 **Live prototype:** https://capable-douhua-b1c18a.netlify.app
 
