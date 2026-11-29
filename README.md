@@ -1,4 +1,6 @@
-# Investment Workspace: a question-led portfolio prototype
+# North: investment intelligence
+
+**Live prototype:** https://capable-douhua-b1c18a.netlify.app
 
 A user-research prototype that tests a new way to understand an investment portfolio: instead of reading charts and tables, you ask questions and the dashboard answers them, with evidence, in place.
 
