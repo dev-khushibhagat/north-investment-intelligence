@@ -155,7 +155,7 @@ svg .seg{transition:stroke-width .3s,opacity .3s;cursor:pointer}svg.dim .seg{opa
 // ---- Firebase: paste your web-app config here. Without apiKey, data is kept in localStorage only.
 const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
 // Optional: paste a Google Apps Script web-app URL here to send all data to a Google Sheet (see collect.gs).
-const COLLECT_URL="";
+const COLLECT_URL="PASTE_YOUR_APPS_SCRIPT_URL_HERE";
 let db=null;try{if(FB.apiKey&&window.firebase){firebase.initializeApp(FB);db=firebase.firestore()}}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
