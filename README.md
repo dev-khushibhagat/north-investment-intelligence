@@ -1,143 +1,122 @@
-# Investment Workspace: a question-led portfolio prototype
+# North: question-led investment intelligence
 
-A user-research prototype that tests a new way to understand an investment portfolio: instead of reading charts and tables, you ask questions and the dashboard answers them, with evidence, in place.
+North is a mobile-first web app that answers the questions people really have about their investments, on their own numbers, and then changes the plan with an undo. Built for the HelloPM Buildathon 2026.
 
-> **This is a user research prototype.** It uses **fictional investment data**. It is **not intended to provide financial advice**, never recommends buying or selling anything, and connects to no brokerage or bank.
+> **Not financial advice.** The sample portfolio is made up. Tax figures are estimates from FY 2026-27 rules with stated assumptions. North never tells you to buy or sell a particular thing and connects to no broker or bank.
 
-## Versions
+## The problem
 
-Each version was put in front of testers or built from their feedback. The git history keeps the real file from each step. Tags mark the tested versions.
+Rohan, 25, invests every month in mutual funds, US index funds, REITs and gold. His apps show portfolio value, returns and charts. He still asks: *Can I afford my goals? Am I investing enough? What should I change?* Today that means apps, numbers, then Excel, with the meaning missing.
 
-| Tag | What it was | What changed because of it |
+## What North does
+
+1. **Ask in plain words**, by typing or by voice: "I need 1.5 lakh for a family wedding in 3 months. Where can it come from?"
+2. **Get a plan on your own holdings.** Fund by fund: what to sell, the gain, estimated tax and exit load, what each goal loses, and three ways to make a goal up (save more a month, finish later, or a bit of both).
+3. **Apply it, with a trail.** The portfolio updates, a toast offers Undo, to-dos appear ("Raise Home SIP", "Sell these units in your broker app"), and Recent updates logs every change.
+
+### Why not just ChatGPT
+
+| | ChatGPT | North |
 |---|---|---|
-| `v1` | Single `index.html`, fixed set of answers, data sent to a Google Sheet | First round of interviews and feedback |
-| `v2` | Feedback side panel beside the workspace, more answers and tracking | Email removed from onboarding; answers shortened; follow-up questions remembered |
-| `v3` | Modular folders, rule-based understanding (no AI), five-question feedback, future what-if answers | In progress; not yet tested with users |
+| Output | An explanation | A fund-level plan with tax, and a changed portfolio |
+| Safety | You copy numbers in by hand | Undo, to-dos, a change log |
+| Privacy | Your portfolio goes to a server | Stays on your device |
 
-Between `v2` and `v3` the history has one commit per working step. Commits before the folder restructure are single-file builds of the app.
-
-## Problem Statement
-
-People do not think about their money as tables. They think: *"Am I on track for the house?"*, *"What happened last month?"*, *"Could I find ₹2 lakh if I needed it?"* Portfolio apps answer none of these directly. The user has to read several screens and do the maths themselves.
-
-## Research Hypothesis
-
-If a dashboard lets people ask their own questions and answers each one in four layers (a direct answer, the reasoning, visual proof on the same screen, and what to consider next), then it will feel more natural than charts alone, and people will understand their portfolio better, **without** feeling they are talking to a chatbot.
-
-## Current Scope
-
-- One fictional portfolio (₹18.6L, four goals) and five dashboard cards.
-- 20 written answers for the suggested bubbles, plus a rule-based engine (no AI, no per-question code) that reads any typed question into a subject, an ask and an optional what-if, then computes the answer from the live portfolio. See [docs/engine.md](docs/engine.md).
-- A research layer: consent and segmentation, event logging to Google Sheets, and an in-session feedback form.
-- **Not in scope yet:** real AI answers, real user portfolios, broker or bank linking. See [Future Work](#future-work).
+North is **rule-based, not a language model**, so every number comes from your data, never a guess.
 
 ## Features
 
-- **Thought bubbles**: suggested questions on each card. Click one to ask it, or edit it first.
-- **Short answers** in a side drawer: one sentence, the fact behind it, a small infographic and what to do next, with the detailed numbers one tap away. The drawer keeps the whole conversation, and follow-ups like "and for Travel?" or "what about 7 years" are understood in context.
-- **Hover and click to explore**: hover a slice of "Where My Money Is" to see the exact funds (click to keep it open). Goal cards flip to show the funds behind them. Hovering plants contextual questions.
-- **Ask anything** in the bottom bar. Typed questions are matched to computed answers, for example *"What if I add ₹5,000 a month to Home?"* or *"What if the market falls 20%?"*
-- **Tell the product what you did** ("I put ₹20,000 into my Home fund"), by typing or by voice (browsers with the Web Speech API). Everything that depends on it updates, with a preview and undo.
-- **Docked feedback panel** that autosaves while the participant explores.
-- **Researcher view** at `#admin`: metrics, per-participant answers and exports.
+- **Home:** value, invested, monthly investing, XIRR, to-dos, goals, what needs attention, recent updates.
+- **Ask bar:** understands many phrasings (asset allocation, withdraw or need money, extra money or bonus, what-ifs), negation ("not from Travel"), deadline changes ("extend home goal to March 2033") and plain statements of what you did ("added 10k to my debt fund").
+- **Withdrawal planner:** amount box, holdings-level plan, goal consequences, tax estimate, apply and undo.
+- **Rebalancing from your monthly SIP:** what to pause, how much where, for how many months, recorded as to-dos.
+- **Review tab:** rupees gained first, XIRR, comparison with Nifty 50, best and worst holdings, whether you stuck to your plan, and a forecast with returns and inflation.
+- **Your own portfolio:** import a Groww order history or holdings file, or add transactions by hand. Prices show when they were last updated.
+- **On-device and private:** everything is stored in your browser. Your own data sits behind a passcode (PBKDF2 key, AES-GCM encryption). The sample portfolio needs no login.
 
-## Technology Stack
+## Try it
 
-| Layer | Choice |
-| --- | --- |
-| Frontend | HTML, CSS, vanilla JavaScript (no framework, no build step) |
-| Research analytics | Google Apps Script web app |
-| Data store | Google Sheets (plus localStorage in the participant's browser for the `#admin` view) |
-| Hosting | Netlify (static) |
+- Live demo: https://capable-douhua-b1c18a.netlify.app
+- Open the sample portfolio and ask: *"I need 1.5 lakh for a family wedding in 3 months."*
+- The microphone needs an https page in Chrome, Edge or Safari. It does not work when `index.html` is opened from a file or inside an in-app browser such as WhatsApp.
 
-## Folder Structure
+## Versions
+
+| Tag | What it was | What changed because of it |
+|---|---|---|
+| v1 | Single `index.html`, fixed set of answers, data sent to a Google Sheet | First round of interviews and feedback |
+| v2 | Feedback panel beside the workspace, more answers and tracking | Email removed from onboarding; answers shortened; follow-ups remembered |
+| v3 | Modular folders, rule-based understanding (no AI), five-question feedback, what-if answers | Moved from a research prototype toward a product |
+| v4 | North: own portfolio with passcode vault, ledger and XIRR, Review tab, goal and withdrawal planner with tax, rebalancing from monthly SIP, voice, undo and change log | Built from testing on real phones and a laptop (see below) |
+
+### What testing changed in v4
+
+- An ETF showed ₹41.06L and +29,126%: price matching fixed for amount-only holdings.
+- Mic blocked and the keyboard hiding the ask bar: clear permission prompts, keyboard-aware bar, working Back button.
+- "Extend deadline to Mar 2033" was read as ₹2,033: deadlines are read before amounts.
+- Asking to withdraw ₹75k took ₹1.6L: exact per-goal take-out, totals now agree.
+- "Don't take from Travel" did the opposite: negation is understood.
+- The Undo toast vanished too soon: it stays until OK or Undo, and Undo is also in Recent updates.
+
+## Technology
+
+Plain HTML, CSS and vanilla JavaScript. No framework and no build step. Hosted on Netlify as static files. Optional research analytics go through a Google Apps Script web app to a Google Sheet.
+
+## Folder structure
 
 ```
 index.html              Markup for all screens
 css/styles.css          All styles
 js/
-  config.js             Endpoint URL, version, research settings, segmentation options
-  utils.js              DOM helpers, escaping, rupee formatting
-  analytics.js          The only file that talks to Google Sheets (logParticipant, logSessionStart, logEvent, logFeedback, logSessionEnd)
-  portfolioData.js      All fictional portfolio data
-  answers.js            Every written answer (question, answer, evidence, visual, next step, related)
-  lexicon.js            How people phrase questions, as data (cues, subjects, scenarios)
-  world.js              A model of the live portfolio and "what if" effects on a copy of it
-  understand.js         Reads a question into subject + ask + scenario, using the conversation so far
-  compose.js            Templates that render the short answer
-  questionEngine.js     Runs the pipeline and logs what it could not place
-  session.js            Participant and session state, idle timeout, screen flow
-  ui.js                 Cards: stats, allocation donut, goals, journey chart
-  drawer.js             The answer drawer and its visuals
-  bubbles.js            Thought bubbles
-  updates.js            "Tell me what you did", previews, undo, voice
-  feedback.js           Feedback panel with autosave
-  admin.js              Researcher metrics and exports
-  app.js                Start-up
-collect/collect.gs      The Google Apps Script that writes to the Sheet
-docs/                   Event catalogue, answer format, data model
-scripts/check.js        Syntax check for every script
-  scripts/engine-test.js  Runs a list of questions and conversations through the engine (npm test)
-assets/                 Static assets (empty for now)
+  config.js             Endpoint URL, version, research settings
+  ledger.js             Transactions as the single source of truth, XIRR, SIP inference
+  portfolio.js          Holdings, goals, editing goals, withdrawing money, rebalancing
+  vault.js              Passcode vault (PBKDF2 + AES-GCM)
+  xlsx.js, txparse.js   File import and parsing what you type
+  bench.js              Prices and Nifty 50 comparison
+  insights.js           Mix against target, to-dos, attention items
+  review.js             Review tab and forecast
+  wdplan.js             Holdings-level withdrawal plan with tax
+  answers2.js           Question patterns, forecast, concentration, idle money, market moves
+  questionEngine.js, understand.js, lexicon.js, world.js, compose.js   Rule-based question engine
+  updates.js            Ask bar, mic, "tell me what you did", undo, goal take-out calculator
+  drawer.js, ui.js, nav.js, panels.js, bubbles.js   Interface
+  session.js, feedback.js, analytics.js, admin.js, app.js   Research layer and start-up
+collect/collect.gs      Google Apps Script that writes to the Sheet
+docs/                   Event catalogue, answer format, data model, engine notes
+scripts/                Syntax check and tests (npm test)
 ```
 
-Scripts are plain `<script>` tags loaded in dependency order (see the bottom of `index.html`), so the project opens straight from the file system with no tooling.
+## Run locally
 
-## How To Run Locally
-
-Either open `index.html` in a browser, or serve the folder:
-
-```bash
-git clone <your-repo-url>
-cd <repo>
-npm start          # serves http://localhost:8080 (needs Node.js)
-# or: python3 -m http.server 8080
+```
+git clone https://github.com/dev-khushibhagat/north-investment-intelligence.git
+cd north-investment-intelligence
+python3 -m http.server 8080     # then open http://localhost:8080
 ```
 
-Optional: `npm install` then `npm run format` (Prettier), `npm run check` (syntax check) and `npm test` (question engine tests).
+`npm run check` runs a syntax check and `npm test` runs all test suites. Opening `index.html` directly works, except for the microphone.
 
-Data always saves to the browser's localStorage. It only reaches Google Sheets if `CONFIG.analytics.endpoint` in `js/config.js` points at your own Apps Script (see below). The endpoint committed in this repo belongs to the original research Sheet. **Replace it with your own before collecting data.**
+## Deploy
 
-## How To Deploy
+Drag `index.html`, or the whole folder, onto Netlify's Deploys page. Every push to `main` can also redeploy.
 
-### Google Sheet for research data
-1. Create a Google Sheet. Open **Extensions → Apps Script** and paste in `collect/collect.gs`.
-2. **Deploy → New deployment → Web app**. Execute as *Me*, access *Anyone*. Copy the web-app URL (ending in `/exec`).
-3. Paste that URL into `CONFIG.analytics.endpoint` in `js/config.js`.
-4. Each collection (participants, sessions, events, feedback) gets its own tab automatically.
+Data always saves in the browser. It reaches Google Sheets only if `CONFIG.analytics.endpoint` in `js/config.js` points at your own Apps Script (steps in `collect/collect.gs`). The endpoint committed here belongs to the original research Sheet; replace it before collecting your own data.
 
-### Netlify
-1. Push the repo to GitHub (steps in [docs/github.md](docs/github.md)).
-2. In Netlify choose **Add new site → Import an existing project**, pick the repo. Leave the build command empty and set the publish directory to `.` (already set in `netlify.toml`).
-3. Deploy. Every push to `main` redeploys.
+## Known limitations
 
-Or drag the whole folder onto Netlify's **Deploys** page (manual deploy).
+- Rule-based: questions outside what the engine understands get a "can't answer that yet" reply.
+- Tax is an estimate. It assumes your ₹1.25 lakh yearly exemption is unused, ignores surcharge, and assumes an exit load of about 1% on equity funds within a year. Check your own fund and a tax adviser.
+- When you enter an amount without units, North estimates units at the latest price.
+- Live price and Nifty data come from a public mutual fund API and need an internet connection.
+- The Groww parser was built from sample files; a real export may need small adjustments.
+- Forget your passcode and your data cannot be recovered. Nothing is stored anywhere else.
+- The microphone depends on the browser's speech service and an https page.
+- Moves and buys happen in your broker app. North records them and reminds you, but does not place orders.
 
-## Research Data Being Collected
+## Future work
 
-Participants see the purpose on the first screen. Four collections are written, all documented in [docs/data-model.md](docs/data-model.md):
-
-- **participants**: name, phone number, the segmentation answer, timestamp
-- **sessions**: start, end, duration, completed, last screen, prototype version
-- **events**: every interaction (bubble clicks and edits, questions typed, drawer opens, time reading each answer, hover and pin, updates, voice use, tab hidden or returned). Catalogue in [docs/events.md](docs/events.md).
-- **feedback**: the five end-of-session questions (use cases, trust and why, question still wanted, needs before use, likelihood to use and why), number of questions asked, autosaved
-
-Only the participant's own typed questions are stored, never any real portfolio data, because there is none.
-
-## Known Limitations
-
-- Answers are written or computed, not generated. Questions outside what the engine understands get a "can't answer that yet" reply and are logged as unanswered, which is useful research data.
-- Written answers keep quoting the original numbers after a participant updates the portfolio. The computed answers (goal status, what-ifs, market falls, fund lookups) use the live numbers.
-- Withdrawals cannot be logged yet.
-- Participant data in the Sheet includes names and phone numbers, so keep the Sheet private. The Apps Script endpoint accepts posts from anyone who has the URL.
-- Desktop-first. Small screens are kept from breaking but are not designed for.
-- The microphone needs a browser with the Web Speech API (Chrome, Edge, Safari).
-- The `#admin` view only reads the browser it is opened in. Use the Google Sheet for the full dataset.
-
-## Future Work
-
-- Real AI answers grounded in the participant's own portfolio, behind a small server function that holds the API key.
-- Let people enter their own portfolio, then link broker, bank or SMS data.
-- A fund-level performance page against benchmarks, and simple forecasting.
-- Add and edit goals.
-- Move the research layer to a proper backend (for example Firestore) once the sample grows.
+- Push reminders for SIP dates and goal drift.
+- Encrypted backup and sync across devices.
+- Real AI explanations on top of the rule-based numbers, kept behind a small server function.
+- A share button for the sample portfolio.
