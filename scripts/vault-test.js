@@ -1,0 +1,24 @@
+const assert = require('assert'), fs = require('fs'), vm = require('vm');
+const mk = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => (m[k] = String(v)), removeItem: (k) => delete m[k], get _() { return m; } }; };
+const ls = mk(), ss = mk();
+const ctx = { console, JSON, Promise, Uint8Array, TextEncoder, TextDecoder, btoa, atob, String, Object, localStorage: ls, sessionStorage: ss, CONFIG: { analytics: { storagePrefix: 'rq_' } } };
+ctx.window = { crypto: globalThis.crypto }; ctx.crypto = globalThis.crypto; Object.defineProperty(ctx, 'Object', { value: Object });
+vm.createContext(ctx); vm.runInContext(fs.readFileSync('js/vault.js', 'utf8') + '\nthis.Vault=Vault;', ctx);
+const V = ctx.Vault, ok = (m) => console.log('ok  ' + m);
+(async () => {
+  assert(V.ok() && !V.exists()); ok('nothing is saved at first');
+  const state = { PF: { mode: 'mine' }, GL: [['Home']], secret: 'Parag Parikh 1234567' };
+  let r = await V.create('1234'); assert(r.ok && r.state === null && V.exists() && V.unlocked()); ok('a vault is created with a passcode');
+  await V.save(state); await V.flush();
+  const raw = ls.getItem('rq_vault'); assert(!raw.includes('Parag') && !raw.includes('1234567') && !raw.includes('mine')); ok('what is stored contains no readable holdings');
+  V.lock(); assert(!V.unlocked());
+  r = await V.unlock('nope'); assert(!r.ok); assert(!V.unlocked()); ok('a wrong passcode does not open it');
+  r = await V.unlock('1234'); assert(r.ok && r.state.secret == state.secret && V.unlocked()); ok('the right passcode brings the portfolio back exactly');
+  V.lock(); await V.unlock('1234'); const r2 = await V.resume(); assert(r2.ok && r2.state.GL[0][0] == 'Home'); ok('a refresh in the same tab opens it again without asking');
+  const bak = V.exportText(); V.wipe(); assert(!V.exists() && !V.unlocked()); ok('delete removes everything');
+  const o = JSON.parse(bak); assert(V.validBackup(o) && !V.validBackup({ x: 1 }));
+  r = await V.unlock('1234', o); assert(r.ok && r.state.secret == state.secret); ok('a backup file opens with its own passcode on a fresh device');
+  ls.setItem('rq_portfolio', JSON.stringify({ PF: { mode: 'mine' }, old: 1 })); V.wipe(); ls.setItem('rq_portfolio', JSON.stringify({ PF: { mode: 'mine' }, old: 1 }));
+  r = await V.create('abcd'); assert(r.state && r.state.old == 1 && ls.getItem('rq_portfolio') === null); ok('an older unlocked copy is moved into the vault and removed');
+  console.log('\nall vault tests passed');
+})().catch((e) => { console.error(e); process.exit(1); });

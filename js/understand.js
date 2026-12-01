@@ -79,7 +79,7 @@ function detectScenario(s, nums, ents) {
     return { type: 'portfolioTarget', amount: A.find((x) => x > ST.cur * 1.05) };
   if (amount && L.monthly.test(s) && L.addMore.test(s)) return { type: 'addMonthly', amount };
   if (amount && L.lump.test(s)) return { type: 'lump', amount };
-  if (L.plan.test(s) && /corpus|education|tuition|college|wedding|down ?payment|save (up )?for/.test(s))
+  if (!(ents.goals.length && /\bgoals?\b/.test(s)) && L.plan.test(s) && /corpus|education|tuition|college|wedding|down ?payment|save (up )?for/.test(s))
     return { type: 'plan', amount: A.length ? Math.max(...A) : 0, years: Y };
   return null;
 }

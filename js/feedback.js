@@ -24,7 +24,8 @@ const tx = (id, q, h) =>
   `<label class="f">${q}${h ? `<span class="sub" style="display:block;font-weight:400">${h}</span>` : ''}<textarea id="${id}"></textarea></label>`;
 $('#svp').innerHTML =
   `<div class="rail"><i></i><span>Share your feedback</span></div><div class="in"><div class="hd"><div><h2>Your thoughts</h2><p>Answer as you go. The workspace stays fully visible.</p></div><button id="svx" aria-label="Collapse feedback">‹</button></div>
-<div class="body"><label class="f">1. When would you use something like this?</label><div class="chks" id="uses">${USES.map((u, i) => `<label><input type="checkbox" value="${u}">${u}</label>`).join('')}<label><input type="checkbox" value="Other" id="uo">Other</label><input type="text" id="uot" placeholder="Other…" style="display:none"></div>
+<div class="body"><label class="f">About you: which statement best describes you today?</label><div class="chks" id="sgq">${CONFIG.research.segments.map((t, i) => `<label><input type="radio" name="sgq" value="${i}">${t}</label>`).join('')}</div>
+<label class="f">1. When would you use something like this?</label><div class="chks" id="uses">${USES.map((u, i) => `<label><input type="checkbox" value="${u}">${u}</label>`).join('')}<label><input type="checkbox" value="Other" id="uo">Other</label><input type="text" id="uot" placeholder="Other…" style="display:none"></div>
 ${stars('st', '2. How much did you trust the answers?')}${tx('f2', 'What made you trust or doubt them?')}${tx('f3', '3. What question did you still want answered?')}${tx('f4', '4. What would this need before you’d use it with your own portfolio?')}${sc('sc4', '5. If this worked with your own portfolio, how likely are you to use it before making an investment?', L4)}${tx('f5', 'Why?')}</div>
 <div class="ft"><div class="pg" id="pg"></div><button class="btn" id="sub" disabled>Submit feedback</button></div></div>`;
 function updateGate() {}
@@ -34,6 +35,7 @@ function layout() {
   $('#dash').classList.toggle('svo', svOpen);
   $('#dash').classList.toggle('svc', !svOpen);
 }
+const phone = () => innerWidth <= 720;
 function setSv(o, why) {
   svOpen = o;
   svWas = false;
@@ -43,16 +45,19 @@ function setSv(o, why) {
 function prog() {
   const n =
     (useList().length ? 1 : 0) +
+    ($('input[name=sgq]:checked') ? 1 : 0) +
     (trust ? 1 : 0) +
     ['f2', 'f3', 'f4', 'f5'].filter((k) => $('#' + k).value.trim()).length +
     (rate ? 1 : 0);
-  $('#pg').textContent = n + ' of 7 answered' + (rate ? '' : ' · question 5 is required');
+  $('#pg').textContent = n + ' of 8 answered' + (rate ? '' : ' · question 5 is required');
   $('#sub').disabled = !rate;
 }
 function draft(final) {
   const u = useList(),
     d = {
       participantId: P.participantId,
+      segment: ($('input[name=sgq]:checked') ? CONFIG.research.segments[+$('input[name=sgq]:checked').value] : null),
+      segmentIndex: ($('input[name=sgq]:checked') ? +$('input[name=sgq]:checked').value + 1 : null),
       useCases: u.join('; '),
       useCaseOther: u.includes('Other') ? $('#uot').value : '',
       trust: trust || null,
@@ -82,6 +87,7 @@ function touch() {
   prog();
 }
 ['f2', 'f3', 'f4', 'f5', 'uot'].forEach((k) => $('#' + k).addEventListener('input', touch));
+$$('#sgq input').forEach((r) => (r.onchange = touch));
 $$('#uses input[type=checkbox]').forEach(
   (c) =>
     (c.onchange = () => {
@@ -108,9 +114,10 @@ $('#svx').onclick = (e) => {
   setSv(false, 'button');
 };
 $('#svp').addEventListener('click', () => {
-  if (!svOpen) setSv(true, 'rail');
+  if (!svOpen && !phone()) setSv(true, 'rail');
 });
 $('#fin').onclick = () => {
+  if (typeof closeMenu == 'function') closeMenu();
   if (!svOpen) setSv(true, 'topbar');
   else {
     $('#svp .body').scrollTo({ top: 0, behavior: 'smooth' });

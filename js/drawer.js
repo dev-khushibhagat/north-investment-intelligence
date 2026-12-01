@@ -26,7 +26,7 @@ const VIS = {
     const n = p.n || 'Home',
       pc = p.pct || 27,
       tg = p.tg || '₹25L',
-      dt = p.dt || 'Jul 2029',
+      dt = p.dt || 'Mar 2032',
       fin = p.fin === undefined ? 'About Jan 2031' : p.fin,
       x2 = Math.min(360, 10 + 190 / p.pace);
     return `<div class="bar"><div style="width:${pc}%"></div></div><div class="sub">${n} · ${pc}% funded</div><svg viewBox="0 0 380 130" width="100%"><line x1="10" x2="370" y1="20" y2="20" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="372" y="12" text-anchor="end" font-size="10" fill="var(--mut)">Target ${tg}</text><line x1="200" x2="200" y1="20" y2="112" stroke="var(--line)"/><text x="200" y="125" text-anchor="middle" font-size="10" fill="var(--mut)">${dt}</text><path d="M10 110L200 20" stroke="var(--mut)" stroke-width="2" fill="none" stroke-dasharray="2 4"/><path class="draw" d="M10 110L${x2} 20" stroke="var(--acc)" stroke-width="3" fill="none"/><circle cx="${x2}" cy="20" r="4.5" fill="var(--acc)"/>${p.pace < 1 && fin ? `<text x="${x2}" y="38" text-anchor="middle" font-size="10" fill="var(--acc)">${fin}</text>` : ''}</svg><div class="sub">Dotted: pace needed · Solid: pace at ${p.pace < 1 ? 'current saving' : p.lbl || '₹18,200/month'}</div>`;
@@ -54,7 +54,7 @@ const VIS = {
     HD[p.i]
       .map(
         (h) =>
-          `<div class="hb"><span style="width:120px">${h[0]}</span><i style="width:${(h[2] / AL[p.i][1]) * 35}%"></i><b>₹${h[1]}L · ${h[2]}%</b></div>`,
+          `<div class="hb"><span style="width:120px">${h[0]}</span><i style="width:${(h[2] / AL[p.i][1]) * 35}%"></i><b>${fmtL(h[1] * 1e5)} · ${Math.round(h[2])}%</b></div>`,
       )
       .join('') +
     '</div>',
@@ -98,15 +98,17 @@ const VIS = {
 };
 function clearHi() {
   $$('.hot').forEach((e) => e.classList.remove('hot'));
-  $('#donut').classList.remove('dim');
-  $('#pw').setAttribute('opacity', 0);
-  if (curH >= 0) {
+  if ($('#donut')) $('#donut').classList.remove('dim');
+  if ($('#pw')) $('#pw').setAttribute('opacity', 0);
+  if (curH >= 0 && $('#donut')) {
     $('#donut').classList.add('dim');
     $$('#donut .seg').forEach((s, j) => s.classList.toggle('hot', j == curH));
   }
 }
 /* One conversation turn: question, a one-line answer, the fact behind it, a small infographic, what next. */
 function turnHTML(a, custom) {
+  if (a.calc && typeof wcHTML == 'function')
+    return `<summary><small>${custom ? 'You asked' : 'Question'}</small><h3>${esc(custom || a.q)}</h3><span class="gist">${esc(a.a)}</span></summary><div class="lay">${wcHTML(a.calc)}</div>`;
   const bits = [`<div class="ans">${esc(a.a)}</div>`];
   if (a.fact) bits.push(`<div class="fact"><small>Why</small>${esc(a.fact)}</div>`);
   if (a.vis) bits.push(`<div class="vis">${VIS[a.vis[0]](a.vis[1])}</div>`);
@@ -118,9 +120,11 @@ function turnHTML(a, custom) {
     bits.push(
       `<details class="num"><summary>See the numbers</summary><div class="why">${a.why.map((w) => `<div><span>${esc(w[0])}</span><b>${esc(w[1])}</b></div>`).join('')}</div></details>`,
     );
-  if (a.r && a.r.length)
+  // For someone's own portfolio, only offer follow-ups the engine can really answer from their numbers.
+  const rel = (a.r || []).filter((r) => ANS[r] && (!ownMode() || /^(?!none|matched)/.test(gen(ANS[r].q, r, { dry: true }).intent)));
+  if (rel.length)
     bits.push(
-      `<div class="chips">${a.r
+      `<div class="chips">${rel
         .slice(0, 3)
         .map((r) => `<button class="chip" data-r="${r}">${esc(ANS[r].q)}</button>`)
         .join('')}</div>`,
@@ -134,6 +138,7 @@ function turnHTML(a, custom) {
 /* The drawer keeps the whole conversation: older turns fold up to their question and one-line answer. */
 function openAns(k, custom, sec, rel, obj) {
   readDone();
+  if (!obj && ANS[k] && typeof patternAnswer == 'function') { const pa = patternAnswer(ANS[k].q); if (pa) obj = pa; }
   const a = obj || ANS[k],
     d = $('#drawer'),
     dc = $('#dc');
@@ -150,7 +155,8 @@ function openAns(k, custom, sec, rel, obj) {
           o: c.dataset.r,
           m: { label: ANS[c.dataset.r].q },
         });
-        openAns(c.dataset.r, null, SEC[c.dataset.r] || sec, 1);
+        const key = c.dataset.r;
+        openAns(key, null, SEC[key] || sec, 1, ownMode() ? gen(ANS[key].q, key) : undefined);
       }),
   );
   turn.querySelectorAll('.act').forEach(
@@ -160,6 +166,7 @@ function openAns(k, custom, sec, rel, obj) {
         doAdd(x.gi, x.amt, null, 'preview', 'drawer');
       }),
   );
+  if (a.calc && typeof wcBind == 'function') wcBind(turn, a.calc);
   dc.appendChild(turn);
   d.scrollTo({ top: d.scrollHeight, behavior: 'smooth' });
   if (!d.classList.contains('on')) {
@@ -178,9 +185,9 @@ function openAns(k, custom, sec, rel, obj) {
   clearHi();
   (a.hi || []).forEach((s) => {
     $$(s).forEach((e) => e.classList.add('hot'));
-    if (s[1] == 's') $('#donut').classList.add('dim');
+    if (s[1] == 's' && $('#donut')) $('#donut').classList.add('dim');
   });
-  if (a.per) {
+  if (a.per && $('#pw')) {
     const w = $('#pw');
     w.setAttribute('x', 20 + a.per[0] * 50);
     w.setAttribute('width', (a.per[1] - a.per[0]) * 50 + 20);

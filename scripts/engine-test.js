@@ -5,7 +5,7 @@ const vm = require('vm');
 const fs = require('fs');
 const ctx = { console, Date, Math, JSON, document: { querySelector: () => null, querySelectorAll: () => [] } };
 vm.createContext(ctx);
-const files = ['utils', 'portfolioData', 'answers', 'lexicon', 'world', 'understand', 'compose', 'questionEngine'];
+const files = ['utils', 'portfolioData', 'answers', 'lexicon', 'world', 'understand', 'compose', 'questionEngine', 'ledger', 'portfolio'];
 vm.runInContext(files.map((f) => fs.readFileSync(`js/${f}.js`, 'utf8')).join('\n') + '\nthis.gen = gen; this.CONVO = CONVO;', ctx);
 
 const conversations = [

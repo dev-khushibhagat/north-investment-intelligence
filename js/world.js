@@ -4,10 +4,10 @@
  */
 function classOf(n) {
   n = n.toLowerCase();
-  if (/gold/.test(n)) return 2;
+  if (/reit|real estate|invit/.test(n)) return 4;
+  if (/gold|silver|metal/.test(n)) return 2;
   if (/international|global|\bus\b|nasdaq|s&p|overseas/.test(n)) return 3;
   if (/liquid|debt|bond|duration|gilt|money market|overnight/.test(n)) return 1;
-  if (/savings|cash/.test(n)) return 4;
   return 0;
 }
 function findH(n) {

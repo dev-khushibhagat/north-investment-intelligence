@@ -17,10 +17,10 @@ const LEXICON = {
   ],
   classes: [
     [/\bequit|\bstocks?\b|mutual fund/, 0],
-    [/\bdebt|\bbonds?\b/, 1],
-    [/\bgold/, 2],
+    [/\bdebt|\bbonds?\b|liquid|overnight/, 1],
+    [/\bgold|silver|metals?\b/, 2],
     [/international|abroad|overseas|foreign|outside india|\bus\b|global/, 3],
-    [/\bcash|savings account|liquid/, 4],
+    [/\breit|real estate/, 4],
   ],
   // What is being asked. Each cue adds its weight; the highest total wins.
   asks: {

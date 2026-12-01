@@ -1,11 +1,11 @@
 /* Prototype-wide configuration. Nothing else in the project hardcodes these values. */
 const CONFIG = {
-  version: '2026-11-29-hellopm2',
+  version: '2026-12-01-final',
   analytics: {
     // Google Apps Script web app that writes to the research Google Sheet (see collect/collect.gs).
     // Leave empty to keep data in this browser's localStorage only.
     endpoint:
-      'PASTE_YOUR_APPS_SCRIPT_URL_HERE',
+      'https://script.google.com/macros/s/AKfycbyJW9Q1-_41TVUymE1Jw7asrGstSY4jS_voi8jsi6E9vzm-1JUGkbi6yHwVzXY70HsZ/exec',
     storagePrefix: 'rq_',
   },
   research: {

@@ -27,24 +27,31 @@ function adviceAnswer(q) {
 }
 
 function withdrawAnswer(q, A) {
-  const amt = A[0] || 20000,
-    cash = 110000,
-    debt = 336000;
+  const w = snapshotWorld(),
+    amt = A[0] || 20000,
+    cash = HD[1].filter((h) => /liquid|overnight|money market/i.test(h[0])).reduce((a, h) => a + h[1] * 1e5, 0),
+    debt = Math.max(w.classes[1].value - cash, 0),
+    rest = w.total - cash - debt;
   const fromCash = Math.min(amt, cash),
     fromDebt = Math.min(Math.max(amt - cash, 0), debt),
-    fromEquity = Math.max(amt - cash - debt, 0);
-  const a =
-    fromDebt == 0 && fromEquity == 0
-      ? `Yes: ${fmt(amt)} comes straight out of cash.`
+    fromEquity = Math.min(Math.max(amt - cash - debt, 0), Math.max(rest, 0)),
+    short = Math.max(amt - w.total, 0);
+  const a = short
+    ? `Not quite: ${fmt(amt)} is more than your whole portfolio of ${fmt(w.total)}.`
+    : fromDebt == 0 && fromEquity == 0
+      ? `Yes: ${fmt(amt)} comes straight out of your liquid funds.`
       : fromEquity == 0
-        ? `Cash covers ${fmt(fromCash)}; the other ${fmt(fromDebt)} comes from Debt in a day or two.`
-        : `Cash and Debt cover ₹4.5L; the last ${fmt(fromEquity)} would come from Equity.`;
-  const fact =
-    fromDebt == 0 && fromEquity == 0
-      ? `Nothing is sold, and cash goes from 6% to ${(((cash - amt) / totalValue()) * 100).toFixed(1)}%.`
+        ? fromCash > 0
+          ? `Liquid funds cover ${fmt(fromCash)}; the other ${fmt(fromDebt)} comes from Debt in a day or two.`
+          : `Yes: ${fmt(amt)} comes from Debt in a day or two.`
+        : `Liquid and debt funds cover ${fmt(cash + debt)}; the last ${fmt(fromEquity)} would come from your other holdings.`;
+  const fact = short
+    ? 'Even selling everything would not cover it.'
+    : fromDebt == 0 && fromEquity == 0
+      ? `Nothing is sold, and liquid funds go from ${percent((cash / w.total) * 100)} to ${percent(((cash - amt) / w.total) * 100)}.`
       : fromEquity == 0
-        ? 'Your Equity stays where it is.'
-        : 'Equity is the slowest to get out of and it moves with the market.';
+        ? 'Your shares and gold stay where they are.'
+        : 'Shares and gold are the slowest to get out of and they move with the market.';
   return {
     q,
     intent: 'withdraw',
@@ -52,23 +59,26 @@ function withdrawAnswer(q, A) {
     ctx: { amt },
     a,
     fact,
-    nx:
-      fromCash > 0
+    nx: ownMode()
+      ? fromEquity > 0
+        ? 'If you can, plan big withdrawals ahead so you are not forced to sell when markets are down.'
+        : 'Taking from liquid funds and debt first is quicker and steadier.'
+      : fromCash > 0
         ? 'Travel still needs ₹80,000 by March.'
         : 'Take Debt before Equity: it is quicker and steadier.',
     why: [
-      ['Cash available', '₹1.1L · instant'],
-      ['Debt funds available', '₹3.4L · 1–2 days'],
+      ['Liquid funds available', `${fmtL(cash)} · instant`],
+      ['Debt funds available', `${fmtL(debt)} · 1–2 days`],
       ['Needed', fmt(amt)],
-      ['From Cash', fmt(fromCash)],
+      ['From liquid funds', fmt(fromCash)],
       ['From Debt', fmt(fromDebt)],
-      ['From Equity', fmt(fromEquity)],
+      ['From other holdings', fmt(fromEquity)],
     ],
     vis: [
       'water',
       {
         s: [
-          ['Cash', fromCash / 1e5],
+          ['Liquid funds', fromCash / 1e5],
           ['Debt', fromDebt / 1e5],
           ['Equity', fromEquity / 1e5],
         ],
@@ -155,13 +165,13 @@ function newMoneyAnswer(q, A) {
       ['Home', `+${ptf((amt / 25e5) * 100)} pts · ${soon(amt)} sooner`],
       ['Emergency', `+${ptf((amt / 6e5) * 100)} pts · already on track`],
       ['Travel', `+${ptf(Math.min(100, (amt / 2e5) * 100))} pts · already on track`],
-      ['Home gap', '₹6,900/month'],
+      ['Home gap', '₹7,100/month'],
     ],
     vis: ['goal', { pace: 0.64 }],
     acts: [
       { l: `Put ${fmt(amt)} in Home`, gi: 2, amt },
       { l: `Put ${fmt(amt)} in Travel`, gi: 0, amt },
-      { l: `Keep ${fmt(amt)} as cash`, gi: -1, amt },
+      { l: `Keep ${fmt(amt)} as a general investment`, gi: -1, amt },
     ],
     r: ['go1', 'hm', 'dl'],
     hi: ['#g2', '#g1', '#g0'],
@@ -410,7 +420,7 @@ function marketFallAnswer(q, pct) {
     sec: 'Where My Money Is',
     ctx: { fall },
     a: `A ${fall}% fall in shares would cost about ${fmtL(loss)}: ${percent((loss / total) * 100)} of your portfolio.`,
-    fact: 'Debt, Gold and Cash would hold roughly steady, which cushions it.',
+    fact: 'Debt and Gold would hold roughly steady, which cushions it.',
     nx: 'Home and Retirement feel it most, and they have years to recover. This is an illustration, not a forecast.',
     why: [
       ['Equity', fmtL((eq * fall) / 100) + ' lower'],
@@ -505,15 +515,23 @@ function totalAnswer(q) {
     intent: 'total',
     sec: 'Portfolio Journey',
     a: `Your portfolio is worth ${fmt(ST.cur)}.`,
-    fact: `You put in ${fmt(ST.inv)}, so you're ${fmt(gain)} ahead (${((gain / ST.inv) * 100).toFixed(1)}%).`,
-    nx: 'It is up about ₹1.1L in three months, mostly from Gold.',
-    why: [
-      ['Current value', fmt(ST.cur)],
-      ['You put in', fmt(ST.inv)],
-      ['Gain', fmt(gain)],
-      ['Return so far', ((gain / ST.inv) * 100).toFixed(1) + '%'],
-      ['XIRR', STATIC_STATS.xirr],
-    ],
+    fact:
+      ownMode() && !PF.gainKnown
+        ? "You haven't told me what you put in, so I can't show your gain."
+        : `You put in ${fmt(ST.inv)}, so you're ${fmt(gain)} ${gain >= 0 ? 'ahead' : 'behind'} (${((gain / ST.inv) * 100).toFixed(1)}%).`,
+    nx: ownMode()
+      ? 'Each time you add or take out money, this number and your journey update.'
+      : 'It is up about ₹1.1L in three months, mostly from Gold.',
+    why:
+      ownMode() && !PF.gainKnown
+        ? [['Current value', fmt(ST.cur)]]
+        : [
+            ['Current value', fmt(ST.cur)],
+            ['You put in', fmt(ST.inv)],
+            ['Gain', fmt(gain)],
+            ['Return so far', ((gain / ST.inv) * 100).toFixed(1) + '%'],
+            ['XIRR', STATIC_STATS.xirr],
+          ],
     vis: null,
     r: ['ov1', 'pf1', 'pf2'],
     hi: [],
@@ -619,7 +637,7 @@ function goalFallAnswer(q, gi, pct) {
     nx:
       g.name == 'Home' || g.name == 'Retirement'
         ? 'There are years to recover, but a fall near the date would hurt. This is an illustration, not a forecast.'
-        : 'Goals this close to their date are mostly in Debt and Cash for exactly this reason.',
+        : 'Goals this close to their date are mostly in Debt for exactly this reason.',
     why: [
       ['Funded now', `${fmtL(g.current)} · ${g.progress}%`],
       ['Funded after the fall', `${fmtL(g2.current)} · ${g2.progress}%`],
@@ -698,7 +716,7 @@ function classGainAnswer(q, ci) {
       : `Your total gain of ${fmtL(all)} came from the other classes.`,
     nx: c.gain
       ? 'Compare it with its share of the portfolio to see whether it is pulling its weight.'
-      : 'Cash is your safety net, so this is expected.',
+      : 'Liquid and debt funds are your safety net, so this is expected.',
     why: w.classes.map((x) => [x.name, x.gain ? '+' + fmtL(x.gain) : '–']),
     vis: ['bars', { rows: w.classes.filter((x) => x.gain).map((x) => [x.name, x.gain]) }],
     r: ['pf1', 'pf2', 'ov1'],
@@ -950,6 +968,12 @@ function goalWithdrawAnswer(q, gi, amount, sc) {
       hi: ['#g' + gi],
     };
   }
+  /* One simple answer: show the goal, ask how much to take out, and work it out right there. */
+  return { q, intent: 'goalwithdraw', sec: 'My Goals', ctx: { gi, amount }, hi: ['#g' + gi], a: `${name}: how much do you want to take out?`, calc: { gi, amount: amount || 0 } };
+}
+
+function goalWithdrawAnswerOld(q, gi, amount, sc) {
+  const g = snapshotWorld().goals[gi], name = g.name, ahead = (sc && sc.ahead) || 0;
   const D = monthsUntil(g.deadline),
     H = (sc && sc.horizon) || D,
     label = sc && sc.horizon ? monthLabel(H) : g.deadline,
@@ -1044,7 +1068,7 @@ function allocationAnswer(q, age) {
       intent: 'allocation',
       sec: 'Where My Money Is',
       a: 'It depends on your age. How old are you?',
-      fact: `Right now you hold ${percent(mine.shares)} in shares, ${percent(mine.gold)} in gold and ${percent(mine.safe)} in debt and cash.`,
+      fact: `Right now you hold ${percent(mine.shares)} in shares, ${percent(mine.gold)} in gold and ${percent(mine.safe)} in debt.`,
       nx: 'Reply with just your age, like "32".',
       r: ['al1', 'go1', 'ov2'],
     };
@@ -1062,14 +1086,14 @@ function allocationAnswer(q, age) {
     intent: 'allocation',
     sec: 'Where My Money Is',
     ctx: { age },
-    a: `A common rule of thumb at ${age}: about ${lo}–${hi}% in shares, ${gold[0]}–${gold[1]}% in gold, and the rest in debt and cash.`,
-    fact: `Yours: ${percent(mine.shares)} shares, ${percent(mine.gold)} gold, ${percent(mine.safe)} debt and cash. Shares ${sP == 'inside' ? 'sit inside the range' : sP + ' the range'}; gold ${gP == 'inside' ? 'sits inside it' : gP + ' it'}.`,
-    nx: 'Money needed within 3 years usually sits in debt and cash whatever the age. This is a guide, not advice to change anything.',
+    a: `A common rule of thumb at ${age}: about ${lo}–${hi}% in shares, ${gold[0]}–${gold[1]}% in gold, and the rest in debt.`,
+    fact: `Yours: ${percent(mine.shares)} shares, ${percent(mine.gold)} gold, ${percent(mine.safe)} debt. Shares ${sP == 'inside' ? 'sit inside the range' : sP + ' the range'}; gold ${gP == 'inside' ? 'sits inside it' : gP + ' it'}.`,
+    nx: 'Money needed within 3 years usually sits in debt whatever the age. This is a guide, not advice to change anything.',
     why: [
       ['Rule of thumb', `shares ${100 - age}–${120 - age}% (100 minus age, up to 120 minus age)`],
       ['Shares', `${percent(mine.shares)} yours · ${lo}–${hi}% guide`],
       ['Gold', `${percent(mine.gold)} yours · ${gold[0]}–${gold[1]}% guide`],
-      ['Debt and cash', `${percent(mine.safe)} yours · ${Math.round(guide.safe)}% guide`],
+      ['Debt', `${percent(mine.safe)} yours · ${Math.round(guide.safe)}% guide`],
       ['Counted as shares', 'Equity and International'],
     ],
     vis: [
@@ -1081,8 +1105,8 @@ function allocationAnswer(q, age) {
           ['Yours: shares', mine.shares],
           ['Guide: gold', guide.gold],
           ['Yours: gold', mine.gold],
-          ['Guide: debt+cash', guide.safe],
-          ['Yours: debt+cash', mine.safe],
+          ['Guide: debt', guide.safe],
+          ['Yours: debt', mine.safe],
         ],
       },
     ],

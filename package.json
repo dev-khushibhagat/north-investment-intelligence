@@ -8,7 +8,7 @@
     "start": "npx --yes serve . -l 8080",
     "format": "prettier --write \"js/*.js\" css/styles.css",
     "check": "node scripts/check.js",
-    "test": "node scripts/engine-test.js"
+    "test": "node scripts/engine-test.js && node scripts/portfolio-test.js && node scripts/ledger-test.js && node scripts/bench-test.js && node scripts/txparse-test.js && node scripts/vault-test.js"
   },
   "devDependencies": {
     "prettier": "^3.3.0"

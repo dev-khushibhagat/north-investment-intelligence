@@ -71,7 +71,7 @@ function answerScenario(q, f) {
 function answerAsk(q, f) {
   const sub = f.subject,
     ask = f.ask;
-  if (ask == 'allocation') return allocationAnswer(q, f.age);
+  if (ask == 'allocation') return allocationAnswer(q, f.age || PF.age);
   if (ask == 'inflation') return inflationAnswer(q);
   if (ask == 'monthly') return monthlyInvestingAnswer(q);
   if (ask == 'compare' && sub && sub.all && sub.all.length > 1) return compareAnswer(q, sub);
@@ -108,18 +108,36 @@ const frameDebug = (f) => ({
   scores: f.scores,
 });
 
-function gen(q, k) {
+function gen(q, k, opts) {
+  const dry = opts && opts.dry; // a dry run answers without remembering the question for follow-ups
   const f = understand(q, CONVO.last);
   let r = null;
-  const near = !f.scenario && !f.subject ? nearestWritten(q) : null;
-  if (near) r = Object.assign({}, ANS[near], { q, intent: 'matched:' + near, sec: SEC[near] });
-  if (!r && f.scenario) r = answerScenario(q, f);
-  if (!r) r = answerAsk(q, f);
-  if (!r && f.subject) r = describeAnswer(q, f.subject);
+  try {
+    // The written answers describe the sample portfolio, so they are skipped for someone's own holdings.
+    const pat = typeof patternAnswer == 'function' ? patternAnswer(q) : null;
+    const near = !pat && !ownMode() && !f.scenario && !f.subject ? nearestWritten(q) : null;
+    if (pat) r = pat;
+    if (near) r = Object.assign({}, ANS[near], { q, intent: 'matched:' + near, sec: SEC[near] });
+    if (!r && ownMode() && !GL.length && /\bgoals?\b|retire|travel|trip|\bhome\b|house|emergency/i.test(q))
+      r = {
+        q,
+        intent: 'nogoal',
+        sec: 'My Goals',
+        a: "You haven't added a goal yet.",
+        fact: 'A goal needs a name, a target amount and a month.',
+        nx: 'Use “New goal” at the top and I can tell you whether you are on track.',
+        r: [],
+      };
+    if (!r && f.scenario) r = answerScenario(q, f);
+    if (!r) r = answerAsk(q, f);
+    if (!r && f.subject) r = describeAnswer(q, f.subject);
+  } catch (e) {
+    r = null; // a question the engine cannot work out is answered like any other it does not know
+  }
   if (!r) {
     r = SIMPLE(q, k, "I can't answer that one yet, but I've noted it down. Try one of these.", 'none');
     r.debug = frameDebug(f);
-  } else {
+  } else if (!dry) {
     CONVO.last = { subject: f.subject, ask: f.ask, scenario: f.scenario, age: f.age };
   }
   return r;

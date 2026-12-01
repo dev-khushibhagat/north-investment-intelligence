@@ -2,9 +2,9 @@
 const AL = [
   ['Equity', 46, '--c1'],
   ['Debt', 18, '--c2'],
-  ['Gold', 18, '--c3'],
+  ['Metals', 18, '--c3'],
   ['International', 12, '--c4'],
-  ['Cash', 6, '--c5'],
+  ['Real estate (REIT)', 0, '--c5'],
 ];
 const HD = [
   [
@@ -18,6 +18,8 @@ const HD = [
     ['Corporate Bond Fund', 1.49, 8],
     ['Short Duration Fund', 1.12, 6],
     ['Liquid Fund', 0.75, 4],
+    ['Overnight Fund', 0.75, 4],
+    ['Liquid Reserve', 0.37, 2],
   ],
   [
     ['Gold ETF', 2.61, 14],
@@ -27,10 +29,7 @@ const HD = [
     ['US Tech Fund', 1.49, 8],
     ['Global Index Fund', 0.75, 4],
   ],
-  [
-    ['Savings Account', 0.75, 4],
-    ['Liquid Reserve', 0.37, 2],
-  ],
+  [],
 ];
 const GL = [
   [
@@ -40,8 +39,8 @@ const GL = [
     60,
     'Mar 2027',
     [
-      ['Liquid Fund', 0.7, 58],
-      ['Short Duration', 0.5, 42],
+      ['Liquid Fund', 0.75, 63],
+      ['Short Duration', 0.45, 37],
     ],
   ],
   [
@@ -51,9 +50,12 @@ const GL = [
     70,
     'Dec 2027',
     [
-      ['Liquid Fund', 1.6, 38],
-      ['Short Duration', 1.5, 36],
-      ['Savings Account', 1.1, 26],
+      ['Overnight Fund', 0.75, 18],
+      ['Liquid Reserve', 0.37, 9],
+      ['Short Duration', 0.67, 16],
+      ['Corporate Bond', 0.91, 22],
+      ['Gold Savings', 0.75, 18],
+      ['Global Index', 0.75, 18],
     ],
   ],
   [
@@ -61,11 +63,15 @@ const GL = [
     '6.8L',
     '25L',
     27,
-    'Jul 2029',
+    'Mar 2032',
     [
-      ['Nifty 50 Index', 2.6, 38],
-      ['Corporate Bond', 2.4, 35],
-      ['Flexi Cap', 1.8, 27],
+      ['Nifty 50 Index', 0.8, 12],
+      ['Flexi Cap', 1.78, 26],
+      ['Corporate Bond', 0.58, 9],
+      ['Nifty Next 50', 1.0, 15],
+      ['Midcap 150', 0.31, 5],
+      ['Small Cap', 0.93, 14],
+      ['Gold ETF', 1.4, 19],
     ],
   ],
   [
@@ -75,11 +81,11 @@ const GL = [
     6,
     '2056',
     [
-      ['Nifty 50 Index', 1.6, 27],
-      ['US Tech', 1.4, 24],
-      ['Midcap 150', 1.3, 22],
-      ['Gold ETF', 0.9, 15],
-      ['Next 50 Index', 0.7, 12],
+      ['Nifty 50 Index', 1.8, 31],
+      ['US Tech', 1.49, 25],
+      ['Midcap 150', 1.0, 17],
+      ['Gold ETF', 0.93, 16],
+      ['Nifty Next 50', 0.68, 11],
     ],
   ],
 ];
@@ -91,18 +97,18 @@ const V = [14.1, 14.5, 15.0, 15.5, 16.0, 16.5, 16.9, 17.2, 17.5, 18.0, 18.4, 18.
 const M = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 
 /* Facts the answer engine and the "What's changed" card draw on. All fictional. */
-const PORTFOLIO_AS_OF = new Date(2026, 10, 1); // Nov 2026
-const MONTHLY_INVESTING = 45000;
+let PORTFOLIO_AS_OF = new Date(2026, 10, 1); // Nov 2026
+let MONTHLY_INVESTING = 45000;
 const ASSUMED_RETURN = 0.08; // yearly growth assumed in projections, not a promise
 const INFLATION_RATE = 0.06; // assumption used for "in today's money" answers
-const STATIC_STATS = { xirr: '14.2%', monthly: '₹45,000' };
+const STATIC_STATS = { xirr: '13.0%', monthly: '₹45,000' };
 
 // Monthly saving per goal today, months to finish at that pace, and the monthly amount
 // needed to hit the target date. baseRemaining is the gap (in lakh) those figures were set for.
 const GOAL_PLAN = {
   Travel: { monthly: 20000, monthsAtPace: 4, needed: 20000, baseRemaining: 0.8, deadline: 'Mar 2027' },
   Emergency: { monthly: 13700, monthsAtPace: 13, needed: 13846, baseRemaining: 1.8, deadline: 'Dec 2027' },
-  Home: { monthly: 11300, monthsAtPace: 50, needed: 18200, baseRemaining: 18.2, deadline: 'Jul 2029' },
+  Home: { monthly: 11300, monthsAtPace: 86, needed: 18400, baseRemaining: 18.2, deadline: 'Mar 2032' },
   Retirement: { monthly: 0, monthsAtPace: 0, needed: 0, baseRemaining: 94.1, deadline: '2056', years: 29 },
 };
 

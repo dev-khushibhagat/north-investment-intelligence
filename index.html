@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A user-research prototype: understand an investment portfolio by asking questions. Fictional data. Not financial advice.">
+<meta name="description" content="Understand your investment portfolio by asking questions. Try the sample or use your own holdings, saved only on your device. Not financial advice.">
 <title>Investment Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,52 +11,70 @@
 
 <section id="s1" class="screen"><div class="wrap">
 <h1>Help us evaluate a new way of understanding investment portfolios.</h1>
-<p class="lead">This prototype uses fictional portfolio data. Nothing here represents your own investments. We are only studying how people naturally interact with financial information.</p>
-<p>This takes around 8–10 minutes.</p>
-<label class="f">Full name<input id="nm" autocomplete="name"></label>
-<label class="f">Phone number<input id="ph" type="tel" autocomplete="tel"></label>
-<label class="f" style="margin-top:28px;font-size:15px">Which statement best describes you today?</label>
-<div id="seg"></div>
-<button class="btn" id="go1" disabled>Explore Portfolio</button>
+<p class="lead">This prototype starts with a made-up sample portfolio. You can also type in your own holdings; those stay in your browser and are never uploaded. We record which buttons and questions people use, not the names or amounts of your investments.</p>
+<p>This takes around 8–10 minutes. There is a short feedback form inside, under “Give feedback”.</p>
+<button class="btn" id="go1">Get started</button>
 </div></section>
 
 <section id="s2" class="screen"><div class="wrap" style="padding-top:160px">
 <h1>Imagine this is your investment workspace.</h1>
-<p class="lead">The portfolio you’re about to explore is fictional.</p>
-<p class="lead">Try using it exactly how you would if these were your own investments.</p>
-<p class="lead">There are no right or wrong questions.</p>
+<p class="lead">Ask questions about your money in plain words and get answers built from your own numbers.</p>
+<div id="modepick" class="modepick" role="radiogroup" aria-label="Which portfolio?">
+<label class="opt"><input type="radio" name="pm" value="sample" checked><span><b>Explore the sample portfolio</b><small>Made-up numbers. Nothing to type.</small></span></label>
+<label class="opt"><input type="radio" name="pm" value="mine"><span><b id="minetitle">My own portfolio</b><small id="minesub">Locked with a passcode. Stays on this device. Never uploaded.</small></span></label></div>
+<div id="pcb" class="pcb" hidden><label class="f" id="pcl">Choose a passcode<input id="pc1" type="password" autocomplete="off" placeholder="4 or more characters"></label>
+<label class="f" id="pc2l">Repeat the passcode<input id="pc2" type="password" autocomplete="off"></label>
+<p class="hint2" id="pch"></p><p class="err" id="pce" role="alert" hidden></p>
+<div class="mact" style="justify-content:flex-start"><button class="sb" id="pcr" type="button" hidden>Restore from a backup file</button><button class="sb" id="pcx" type="button" hidden>Forgot it? Erase and start again</button><input type="file" id="pcf" accept=".json,application/json" hidden></div></div>
+<p class="lead sm">There are no right or wrong questions.</p>
 <button class="btn" id="go2">Open Workspace</button>
 </div></section>
 
 <section id="s3" class="screen"><div id="dash">
-<div class="top"><div><b>My workspace</b><span>Fictional data</span></div><button class="btn" id="fin" style="margin:0;padding:10px 20px">Give feedback</button></div>
+<div class="top"><div class="tt"><b>My portfolio</b><span id="modetag" class="modetag">Sample data</span></div>
+<div class="tr"><button class="sb" id="menub" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More options">⋯</button>
+<div id="menu" class="menu" role="menu" hidden>
+<button role="menuitem" type="button" data-open="tx">＋ Add a transaction</button>
+<button role="menuitem" type="button" data-open="goal">New goal</button>
+<button role="menuitem" type="button" data-open="target">Target mix</button>
+<button role="menuitem" type="button" id="a-import" data-open="import">Use my own holdings</button>
+<button role="menuitem" type="button" id="fin">Give feedback</button>
+<button role="menuitem" type="button" id="a-reset" data-open="reset">Reset to sample</button><button role="menuitem" type="button" data-refresh="1">Refresh prices</button><button role="menuitem" type="button" id="a-lock">Lock</button><button role="menuitem" type="button" id="a-bak">Back up my data</button><button role="menuitem" type="button" id="a-rst">Restore from a backup</button><button role="menuitem" type="button" id="a-priv">Where my data is stored</button><button role="menuitem" type="button" id="a-del">Delete all my data</button><button role="menuitem" type="button" id="a-out">Sign out</button></div></div></div>
 <div id="ub" class="ub" hidden></div>
-<div class="grid">
-<div class="card c12" data-sec="Portfolio Overview"><h2>Portfolio Overview</h2>
-<div class="stats">
-<div class="stat"><small>Current value</small><strong id="st-cur"></strong></div>
-<div class="stat"><small>Invested amount</small><strong id="st-inv"></strong></div>
-<div class="stat"><small>Overall gain</small><strong class="g" id="st-gain"></strong></div>
-<div class="stat"><small>XIRR</small><strong id="st-xirr"></strong></div>
-<div class="stat"><small>Monthly investment</small><strong id="st-monthly"></strong></div></div>
-<div class="bubs" data-b="ov1,ov2"></div></div>
+<nav id="tabs" class="tabs" aria-label="Pages"><button type="button" data-v="home" class="on"><i>⌂</i><span>Home</span></button><button type="button" data-v="inv"><i>▤</i><span>Funds</span></button><button type="button" data-v="goals"><i>◎</i><span>Goals</span></button><button type="button" data-v="review"><i>◔</i><span>Review</span></button></nav>
+<div class="grid" id="grid" data-v="home">
+<div class="card c12" data-sec="Portfolio Overview" data-view="home"><div class="stats">
+<div class="stat"><small>Portfolio value</small><strong id="st-cur"></strong><span id="st-gain" class="sg"></span></div>
+<div class="stat"><small>Invested</small><strong id="st-inv"></strong><span class="sg2" id="st-inv-n"></span></div>
+<div class="stat"><small>Monthly investment</small><strong id="st-monthly"></strong><span class="sg2" id="st-mon-n"></span></div>
+<div class="stat"><small>XIRR a year</small><strong id="st-xirr"></strong><span class="sg2" id="st-xirr-n"></span></div></div>
+<div id="lastupd" class="lastupd"></div><div id="statsrc" class="sub"></div></div>
 
-<div class="card c5" data-sec="Where My Money Is"><h2>Where My Money Is</h2>
-<div class="donutrow"><svg id="donut" viewBox="0 0 160 160" width="170" height="170"></svg><div class="leg" id="leg"></div></div>
-<div class="bubs" data-b="al1,al2"></div></div>
+<div class="card c12" data-sec="To do" data-view="home" style="display:none"><h2>To do</h2><div id="todos"></div></div>
 
-<div class="card c7" data-sec="My Goals"><h2>My Goals</h2><div class="goals" id="goals"></div>
-<div class="bubs" data-b="go1,go2"></div></div>
+<div class="card c12" data-sec="My goals home" data-view="home"><h2>My goals</h2><div id="hgoals"></div></div>
 
-<div class="card c5" data-sec="What’s Changed"><h2>What’s Changed</h2>
-<div class="chs" id="chs"></div>
-<div class="bubs" data-b="ac1,ac2"></div></div>
+<div class="card c12" data-sec="Needs your attention" data-view="home"><h2>Needs your attention</h2><div id="att"></div></div>
 
-<div class="card c7" data-sec="Portfolio Journey"><h2>Portfolio Journey</h2><div class="sub">Portfolio value, last 12 months (₹ lakh)</div>
-<svg id="line" class="line" viewBox="0 0 600 200" width="100%"></svg>
-<div class="bubs" data-b="pf1,pf2"></div></div>
+<div class="card c12" data-sec="My Goals" data-view="goals"><h2>My goals</h2><div class="goals" id="goals"></div></div>
+
+<div class="card c12" data-sec="Recent updates" data-view="home"><h2>Recent updates</h2><div class="sub">So you can see at a glance whether anything is missing.</div><div id="rec"></div></div>
+
+<div class="card c12" data-sec="Target mix" data-view="inv"><div class="rowh"><div><h2>Mix against target</h2><div class="sub" id="tgsub"></div></div><button class="sb" type="button" data-open="target">Change target</button></div><div id="tgt"></div></div>
+
+<div class="card c12" data-sec="Holdings" data-view="inv"><div class="rowh"><div><h2>Your investments</h2><div class="sub" id="holdsub"></div></div><div class="mact" style="margin:0"><button class="sb" type="button" data-refresh="1">Refresh prices</button><button class="sb p" type="button" data-open="tx">＋ Add transaction</button></div></div><div id="hold"></div></div>
+
+<div class="card c12" data-sec="Fund detail" data-view="fund"><div id="fund"></div></div>
+
+<div class="card c12" data-sec="What if" data-view="goals"><h2>Reach a goal sooner</h2><div class="sub">Move the slider to see what a different monthly amount does. An assumption, not a promise.</div><div id="wi"></div></div>
+
+<div class="card c12" data-sec="Review" data-view="review"><div class="rowh"><div><h2>Review</h2><div class="sub" id="rvsub"></div></div><div class="seg" id="rvp" role="group" aria-label="Period"><button type="button" data-p="3">3M</button><button type="button" data-p="6">6M</button><button type="button" data-p="12" class="on">1Y</button><button type="button" data-p="36">3Y</button><button type="button" data-p="0">All</button></div></div><div id="rv"></div></div>
+
+<div class="card c12" data-sec="Forecast" data-view="review"><h2>Where could it be in a few years?</h2><div class="sub">Change the numbers to try your own.</div><div id="fc"></div></div>
+
+<div class="card c12" data-sec="Calendar" data-view="review"><details class="calwrap"><summary><h2>Transaction calendar</h2><span class="sub">Tap to open</span></summary><div class="rowh"><div><div class="sub">Dots mark days with a transaction. Tap a day to see it.</div></div><div class="seg"><button type="button" id="calp">‹</button><button type="button" id="caln">›</button></div></div><div id="cal"></div></details></div>
 </div>
-<div class="cbw"><div id="cbm" class="cbm" role="status" aria-live="polite" hidden></div><div class="cb"><input id="cbi" autocomplete="off" aria-label="Ask a question or tell me what you did today" placeholder="Ask me anything, or tell me what you did today"><button id="mic" aria-label="Speak" title="Speak">🎤</button><button id="cbs" aria-label="Send">➤</button></div></div></div>
+<div class="cbw"><div id="cbm" class="cbm" role="status" aria-live="polite" hidden></div><div class="cb"><textarea id="cbi" rows="1" autocomplete="off" enterkeyhint="send" autocapitalize="sentences" aria-label="Ask a question or tell me what you did today" placeholder="Ask, or tell me what you did"></textarea><button id="mic" type="button" aria-pressed="false" aria-label="Speak" title="Speak">🎤</button><button id="cbs" type="button" aria-label="Send">➤</button></div></div></div>
 <aside id="drawer" role="dialog" aria-label="Answer" aria-live="polite"><button class="x" id="dx" aria-label="Close">✕</button><div id="dc"></div></aside>
 <aside id="svp" aria-label="Feedback"></aside>
 </section>
@@ -74,11 +92,23 @@
 <script src="js/understand.js"></script>
 <script src="js/compose.js"></script>
 <script src="js/questionEngine.js"></script>
+<script src="js/ledger.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/portfolio.js"></script>
 <script src="js/session.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/review.js"></script>
 <script src="js/drawer.js"></script>
 <script src="js/bubbles.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/txparse.js"></script>
 <script src="js/updates.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/answers2.js"></script>
+<script src="js/wdplan.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/app.js"></script>
